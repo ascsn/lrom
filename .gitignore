@@ -1,0 +1,12 @@
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+build/
+dist/
+output/
+.ipynb_checkpoints/
+.DS_Store
+# Built by tools/restore_large_files.py; published as GitHub release files, not committed.
+release-assets/

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LROM: learned reduced-order models for neutron elastic scattering | LROM Scattering</title>
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../workflow.css">
+<link rel="stylesheet" href="../reference.css">
+<script defer src="../../site-config.js"></script></head>
+<body class="workflow-reference-page"><main class="workflow-reference">
+<nav aria-label="Workflow references"><a href="../../../workflow.html">How the code works</a> <a href="../../../index.html">Companion home</a></nav>
+<h1 id="lrom-learned-reduced-order-models-for-neutron-elastic-scattering">LROM: learned reduced-order models for neutron elastic scattering</h1>
+<p>LROM emulates the radial Schrödinger equation for neutron–nucleus elastic
+scattering with an optical potential. It represents each wavefunction with a
+few reduced coordinates and learns the small reduced equations for those
+coordinates from full-order solutions, so no Galerkin projection has to be
+built for a new potential. In the paper's Ca-40 benchmark at 14.1 MeV, LROM's
+median maximum error was 2 to 7 times smaller than that of the ROSE emulator,
+and a cross section took 4 to 5 times less time to evaluate. The trained
+global model is used for a Bayesian calibration of a Koning–Delaroche-form
+optical potential against 221 measured angular distributions, 180 for
+calibration and 41 held out.</p>
+<ul>
+<li>Companion website: <a href="../../../index.html">https://lrom.ascsn.net/</a></li>
+<li>How the code works (interactive workflow map): <a href="../../../workflow.html">https://lrom.ascsn.net/workflow.html</a></li>
+<li>Source code: <a data-config-href="repoUrl" rel="noopener">https://github.com/ascsn/lrom</a></li>
+<li>Paper: D. Shiu, K. Beyer, E. Bonilla, P. Giuliani, K. Godbey and F. M. Nunes,
+  "LROM: Learned Reduced Order Model for single-nucleon Scattering" (see
+  <a data-config-href="repoUrl" data-config-path="blob/main/CITATION.cff" rel="noopener">CITATION.cff</a>)</li>
+</ul>
+<p><a href="../../../workflow.html"><img alt="Scattering LROM workflow overview" src="../files/docs/workflow.png" /></a></p>
+<h2 id="install-and-try-a-single-radial-wave">Install and try a single radial wave</h2>
+<p>Use Python 3.11 or later in a fresh environment and run:</p>
+<pre><code class="language-sh">git clone https://github.com/ascsn/lrom.git
+cd lrom
+python -m pip install -e .
+python examples/single_wave.py
+python -m unittest discover -s tests -p test_core.py
+</code></pre>
+<p>The example generates 15 Woods–Saxon training snapshots, fits four reduced
+modes and two potential predictors, and compares a held-out wavefunction and
+its S matrix with Numerov. The paper's exact settings are in the
+<a href="paper/README.md.html">paper workflow</a>.
+For the full test suite, install <code>python -m pip install -e ".[dev,data]"</code> and
+run <code>python -m pytest</code>. One test also needs the <code>calibration</code> extra (pocoMC).</p>
+<table>
+<thead>
+<tr>
+<th>Extra</th>
+<th>Adds</th>
+<th>Needed for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data</code></td>
+<td>pandas</td>
+<td>data tables, the calibration workflow and its tests</td>
+</tr>
+<tr>
+<td><code>paper</code></td>
+<td>Matplotlib, pandas, Jupyter</td>
+<td>the figure notebook and <code>examples/elastic_curve.py</code></td>
+</tr>
+<tr>
+<td><code>calibration</code></td>
+<td>pocoMC 1.2.6 (pulls in PyTorch, about 5 GB)</td>
+<td>pocoMC sampling in the calibration workflow</td>
+</tr>
+<tr>
+<td><code>gpu</code></td>
+<td>JAX</td>
+<td>the GPU path of a prepared calibration run (see JAX's installation guide for CUDA)</td>
+</tr>
+<tr>
+<td><code>dev</code></td>
+<td>pytest</td>
+<td>running the tests</td>
+</tr>
+</tbody>
+</table>
+<h2 id="find-your-workflow">Find your workflow</h2>
+<table>
+<thead>
+<tr>
+<th>I want to</th>
+<th>Start with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Change a potential, replace Numerov, or trace the reduced equation</td>
+<td><a href="docs/code/architecture.md.html">Architecture and extension guide</a></td>
+</tr>
+<tr>
+<td>Train partial waves and plot an unseen angular distribution</td>
+<td><a href="examples/elastic_curve.py.html">Elastic curve example</a> with the <code>paper</code> extra</td>
+</tr>
+<tr>
+<td>Reproduce the paper figures</td>
+<td><a href="paper/README.md.html">Paper workflow and figure notebook</a></td>
+</tr>
+<tr>
+<td>Fit my own measurements with pocoMC or Metropolis</td>
+<td><a href="workflows/calibration/README.md.html">Data and calibration workflow</a></td>
+</tr>
+<tr>
+<td>Benchmark, start, and resume a large CPU or GPU fit</td>
+<td><a href="workflows/calibration/README.md.html#preparing-a-large-run">Prepare a batched likelihood</a></td>
+</tr>
+<tr>
+<td>Understand the live Explorer and archived results</td>
+<td><a href="workflows/website/README.md.html">Website workflow</a></td>
+</tr>
+<tr>
+<td>Review what was verified against the archived results</td>
+<td><a href="docs/code/acceptance.md.html">Acceptance and provenance</a></td>
+</tr>
+</tbody>
+</table>
+<p>The training library has no dependency on the paper notebook, a sampler,
+or a web browser.</p>
+<p>The Figure 4 replay also needs the model and posterior archives described in the <a href="paper/README.md.html">paper workflow</a>.</p>
+<h2 id="the-website">The website</h2>
+<p><code>docs/</code> holds the companion website, including the workflow map at
+<code>docs/workflow.html</code>. GitHub Pages publishes it from this folder. To preview it
+locally, run <code>python -m http.server -d docs 8000</code> and open
+<code>http://127.0.0.1:8000/</code> in a browser.</p>
+<h2 id="for-maintainers">For maintainers</h2>
+<p>The trained-model ZIP and the posterior draws are files of the GitHub release
+<code>v1.0.0</code>, not of the repository. To publish the repository, the website and
+the release (details in <a data-config-href="repoUrl" data-config-path="blob/main/RELEASE.md" rel="noopener">RELEASE.md</a>):</p>
+<ol>
+<li>Create the empty public repository <code>ascsn/lrom</code> on GitHub.</li>
+<li>Run <code>python tools/restore_large_files.py --from …</code> before the first commit,
+   with the companion-site folder "LROM Scattering Companion". It copies the
+   large website data into <code>docs/</code> and builds <code>release-assets/</code>, and checks
+   every file.</li>
+<li>Commit and push.</li>
+<li>Set Settings &gt; Pages &gt; Source to "GitHub Actions" and run "Deploy website";
+   add the DNS record <code>lrom</code> CNAME <code>ascsn.github.io</code>, enter <code>lrom.ascsn.net</code>
+   as the custom domain, and turn on Enforce HTTPS.</li>
+<li>Run <code>tools/publish_release.sh</code> (needs <code>gh auth login</code>) to publish
+   <code>release-assets/</code> as the release.</li>
+<li>Check the hosted site and the downloads.</li>
+</ol>
+<h2 id="license">License</h2>
+<p>MIT. See <a data-config-href="repoUrl" data-config-path="blob/main/LICENSE" rel="noopener">LICENSE</a>.</p>
+</main></body></html>

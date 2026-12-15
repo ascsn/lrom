@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verification and reproducibility | LROM Scattering</title>
+<link rel="stylesheet" href="../../../workflow.css">
+<link rel="stylesheet" href="../../../reference.css">
+<link rel="icon" href="../../../../../favicon.svg" type="image/svg+xml"></head>
+<body class="workflow-reference-page"><main class="workflow-reference">
+<nav aria-label="Workflow references"><a href="../../../../../workflow.html">How the code works</a> <a href="../../../../../index.html">Companion home</a></nav>
+<h1 id="verification-and-reproducibility">Verification and reproducibility</h1><h2 id="core-workflow">Core workflow</h2><p>The single-wave and elastic-curve examples generate Numerov snapshots, fit
+reduced equations, and predict at new optical parameters. The solver-swap
+example demonstrates the same full-order solver interface with adaptive
+Runge–Kutta. The regression suite covers basis construction, predictors,
+S-matrix matching, and observable assembly.</p>
+<h2 id="calibration">Calibration</h2><p>The calibration workflow supports record-level train/holdout splits, a
+Gaussian log-space likelihood with correlated normalization and
+compound-elastic uncertainty, and resumable batched pocoMC. Run the
+<a href="../../workflows/calibration/README.md.html#preparing-a-large-run">preflight</a>
+before sampling with a new model or dataset.</p>
+<h2 id="paper-and-website">Paper and website</h2><p>The <a href="../../paper/README.md.html">paper workflow</a> describes the saved benchmark
+arrays and the separate model, observation, and posterior inputs required
+for the archived calibration replay. The <a href="../../workflows/website/README.md.html">website workflow</a>
+describes the live model and its independent parity checks.</p>
+
+</main></body></html>

@@ -1,0 +1,32 @@
+.companion-back {
+  display: inline-block;
+  margin-bottom: .8rem;
+  color: #9cd7fb;
+  font-weight: 700;
+  text-underline-offset: .2em;
+}
+:root { color-scheme: dark; }
+body {
+  --paper: #0c101c; --ink: #eef2fa; --muted: #aebbd1; --line: #34435e;
+  --soft: #19263b; --blue: #8dccf5; --green: #90d4af; --orange: #edab7c;
+  background: var(--paper);
+}
+.panel, .scale-controls, button { background: #141a2a; color: var(--ink); border-color: var(--line); }
+button:hover, button.active { background: #21334c; }
+.control, .control-group, .controls { border-color: var(--line); }
+.control-group, .dataset-note, .external-legend { color: var(--muted); }
+output, .scale-title, .dataset-note strong { color: var(--ink); }
+.axis text, .legend text, svg text:not([fill]), svg text[fill="#111827"], svg text[fill="#1f2937"],
+svg text[fill="#374151"], svg text[fill="#333b48"] { fill: var(--ink); }
+.grid line, .axis line, .axis path { stroke: #465776; }
+.curve, .lrom { stroke: #edab7c; }
+.reference { stroke: #8dccf5; }
+.legend-box, .inset-box { fill: #19263b; stroke: #465776; }
+.train-band { fill: #1d324a; }
+.experiment-point, .experiment-data { fill: #c7e8ff; stroke: #172639; }
+.button-point, .training-box { stroke: #a9bacf; }
+.scale-controls input[type="range"], .scale-control input[type="range"] { accent-color: var(--blue); }
+.companion-back:focus-visible { outline: 3px solid #bc6b37; outline-offset: 4px; }
+@media (max-width: 520px) {
+  .stats { grid-template-columns: minmax(0, 1fr); }
+}

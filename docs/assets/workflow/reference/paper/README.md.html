@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reproduce the manuscript figures | LROM Scattering</title>
+<link rel="stylesheet" href="../../workflow.css">
+<link rel="stylesheet" href="../../reference.css">
+<link rel="icon" href="../../../../favicon.svg" type="image/svg+xml"></head>
+<body class="workflow-reference-page"><main class="workflow-reference">
+<nav aria-label="Workflow references"><a href="../../../../workflow.html">How the code works</a> <a href="../../../../index.html">Companion home</a></nav>
+<h1 id="reproduce-the-manuscript-figures">Reproduce the manuscript figures</h1><p>Start with <a href="../notebooks/paper_figures.ipynb.html">the paper figures notebook</a>.
+Run it from this checkout after installing the local package and notebook
+dependencies. Output PDFs and PNGs appear in <code>output/paper_figures/</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Figure</th>
+<th>How it is generated</th>
+<th>Inputs</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1 · Woods–Saxon wavefunctions</td>
+<td>Solve the single-channel model and train one four-mode LROM. Show the displayed potential and wavefunction families, the basis, and two predictor locations.</td>
+<td><a href="woods_saxon.py.html">15-snapshot design</a></td>
+</tr>
+<tr>
+<td>2 · Reduced coordinates</td>
+<td>Reuse the Figure 1 model and compare its first and fourth coordinates with Galerkin and least-squares projection of independently solved wavefunctions.</td>
+<td><a href="woods_saxon.py.html">Radius sweep</a></td>
+</tr>
+<tr>
+<td>3 · Accuracy and cost</td>
+<td>Render the locked CPU measurements for the three selected LROM and ROSE configurations. Dashed segments come from each method&#39;s own least-squares basis projection.</td>
+<td><a href="assets/index.html">Saved timing and projection arrays</a></td>
+</tr>
+<tr>
+<td>4 · Global KD calibration</td>
+<td>Evaluate the saved weighted posterior against the frozen signed-KD emulators and render the train/test predictions.</td>
+<td><a href="#figure-4-inputs">Model and posterior archive requirements</a></td>
+</tr>
+</tbody></table>
+<h2 id="figure-3-benchmark-provenance">Figure 3 benchmark provenance</h2><p>The locked benchmark uses a common 500-potential training design and 100
+held-out potentials. Its 179 angular points span 1–179° and it includes all
+partial waves through ℓ = 10 in both methods. The scatter and timing strip
+are historical CPU measurements. Replotting the figure preserves those
+measurements. The render uses the Numerov and Runge–Kutta reference times selected in
+the manuscript, plus the representative LROM and ROSE emulator times.</p>
+<h2 id="figure-4-inputs">Figure 4 inputs</h2><ol>
+<li>Extract the matching reproduction archive, distributed separately.
+Set <code>LROM_FIG4_REPRODUCE</code> to the extracted <code>reproduce/</code> directory, which
+contains the model files and curated observations. Use the archive&#39;s
+environment notes for this workload.</li>
+<li>Download the matching weighted posterior archive
+and set <code>LROM_FIG4_POSTERIOR</code> to its path. If the archive uses a separate
+Python environment, set <code>LROM_FIG4_PYTHON</code> to the interpreter inside it.
+Paths can also be entered directly in the first notebook cell.</li>
+<li>Execute the notebook. Figure 4 runs with JAX on the CPU by default.
+Set <code>LROM_FIG4_PLATFORM=cuda</code> if the archive&#39;s Python has CUDA JAX.</li>
+</ol>
+<p>Figure 4 uses the archived split with 180 training distributions and 41
+held-out distributions. This is the run with a learned normalization
+width and the full lead EXFOR entry held out. Recomputing the figure
+requires predictions and a reference calculation.</p>
+<h2 id="replay-or-rerun-the-figure-4-calculation">Replay or rerun the Figure 4 calculation</h2><p>From the release root, use the extracted archive and posterior listed above.
+The replay and preflight commands do not launch a calibration.</p>
+<pre><code class="language-sh">python -m paper.calibration render --reproduce PATH/TO/reproduce --posterior PATH/TO/posterior.npz --output output/paper-figure4
+python -m paper.calibration sample --preflight --reproduce PATH/TO/reproduce --output output/calibration
+python -m paper.calibration sample --reproduce PATH/TO/reproduce --output output/calibration --seconds 28800
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--reproduce</code></td>
+<td>Extracted archive&#39;s <code>reproduce/</code> directory. The workflow checks the data and six model files against their pinned hashes. Use the trusted archive.</td>
+</tr>
+<tr>
+<td><code>--posterior</code></td>
+<td>Saved weighted-draws NPZ for rendering. Use <code>--allow-other-posterior</code> to explicitly render with fresh draws.</td>
+</tr>
+<tr>
+<td><code>--output</code></td>
+<td>Writable destination outside the archive. A sampling run saves its restart state here. Use the same directory when resuming that run.</td>
+</tr>
+<tr>
+<td><code>--python</code></td>
+<td>Optional Python executable in the environment with the archive dependencies.</td>
+</tr>
+<tr>
+<td><code>--platform</code></td>
+<td>JAX backend for the forward calculations, either <code>cpu</code> (default) or <code>cuda</code>.</td>
+</tr>
+<tr>
+<td><code>--seconds</code></td>
+<td>Time budget for the current sampling session, in seconds.</td>
+</tr>
+<tr>
+<td><code>--total</code></td>
+<td>Target posterior sample count, with 8,192 as the initial setting in the archived run.</td>
+</tr>
+<tr>
+<td><code>--archived-core</code></td>
+<td>Use the original scattering implementation. The workflow otherwise imports the release core.</td>
+</tr>
+</tbody></table>
+<p>The archived adapter runs in a separate process. Its environment uses Python
+3.12.3, NumPy 2.5.2, SciPy 1.18.1, pandas 3.0.5, Matplotlib 3.11.2,
+JAX/JAXlib 0.11.1, pocoMC 1.2.6, torch 2.8.0 CPU, and dynesty 3.2.0.
+See the reproduction archive for the environment record. If dependencies
+live in separate directories, set <code>LROM_ARCHIVE_DEPS</code> to the platform&#39;s
+path list. Sampling requires Linux or WSL for checkpoint locking via <code>fcntl</code>.</p>
+<p>The fit uses 5,124 measured angles in the calibration set, with all
+1,227 points across 41 holdout records excluded, including all observations
+from lead entry 13685. The independently marginalized normalization shift
+for each record shares a fitted width across records. The log width prior
+has mean <code>log(0.05)</code> and standard deviation 1. Per-angle variance combines
+relative statistical error squared and the square of a common discrepancy
+scale. The correlated compound-elastic mode uses 30% of the subtraction.</p>
+<p>The sampler uses seed 91657, 504 active and 1,008 effective particles, 2,016
+prior draws, 20 mutation steps per stage, NSF6 flow, and preconditioned
+Crank–Nicolson moves. The initial fit was continued with a larger sample target. Preflight checks the Gaussian score against dense Cholesky,
+then evaluates the original KD and 32 seeded prior draws. A fresh sampler
+run can vary with backend, package versions, and stochastic path.</p>
+<p>The renderer systematically resamples 512 weighted draws using seed 20261207.
+It writes the Figure 4 PDF and PNG, <code>heldout_coverage.csv</code>, and
+<code>predictive_summary.json</code>. Holdout observations do not determine their
+normalization shifts. The general <a href="../workflows/calibration/README.md.html">calibration workflow</a>
+can be used for a new analysis.</p>
+
+</main></body></html>

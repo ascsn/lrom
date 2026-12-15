@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How the code works | LROM Scattering</title>
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/workflow/workflow.css">
+  <script defer src="assets/nav.js"></script>
+  <script defer src="assets/workflow/workflow-curves.js"></script>
+  <script defer src="assets/workflow/workflow-content.js"></script>
+  <script defer src="assets/workflow/workflow.js"></script>
+  <script defer src="assets/site-config.js"></script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <div id="site-nav"></div>
+  <main class="shell">
+    <header class="page-intro">
+      <span class="eyebrow">Scattering LROM workflow</span>
+      <h1>How the code works</h1>
+      <p>Follow the workflow from radial wavefunctions to cross-section predictions and Bayesian calibration. Open a step to see its inputs, an example, and the Python code.</p>
+    </header>
+    <div class="workflow-diagram">
+    <section aria-labelledby="map-heading">
+      <div class="section-heading">
+        <h2 id="map-heading">Workflow map</h2>
+        <div class="routes" aria-label="Highlight a route">
+          <button data-route="all" aria-pressed="true">All steps</button>
+          <button data-route="wave" aria-pressed="false">Wavefunction</button>
+          <button data-route="cross" aria-pressed="false">Cross section</button>
+          <button data-route="bayes" aria-pressed="false">Calibration</button>
+          <button id="arrow-labels" type="button" aria-pressed="true">Arrow labels</button>
+          <button id="theme-switch" type="button">Theme · Explorer</button>
+        </div>
+      </div>
+      <div class="map" id="map">
+        <canvas id="connectors" aria-hidden="true"></canvas>
+        <section class="lane two-up" aria-labelledby="snapshot-heading">
+          <h3 id="snapshot-heading">Generate full-order snapshots</h3><div class="steps" id="training-steps"></div>
+          <div class="saved-files" id="training-files"></div>
+        </section>
+        <section class="lane two-up" aria-labelledby="reduction-heading">
+          <h3 id="reduction-heading">Find reduced coordinates and equations</h3><div class="steps" id="reduction-steps"></div>
+        </section>
+        <section class="lane single" aria-labelledby="model-heading">
+          <h3 id="model-heading">Deploy the emulator</h3>
+          <div class="steps" id="model-steps"></div>
+          <div class="saved-files" id="model-files"></div>
+        </section>
+        <section class="lane three-up" aria-labelledby="prediction-heading">
+          <h3 id="prediction-heading">Predict observables and prepare calibration inputs</h3><div class="steps" id="prediction-steps"></div>
+          <div class="saved-files" id="prediction-files"></div>
+        </section>
+        <section class="lane single" aria-labelledby="prepare-heading">
+          <h3 id="prepare-heading">Prepare repeated evaluations</h3>
+          <div class="steps" id="prepared-steps"></div>
+          <div class="saved-files" id="prepared-files"></div>
+        </section>
+        <section class="lane single" aria-labelledby="inference-heading">
+          <h3 id="inference-heading">Run inference</h3>
+          <div class="steps" id="inference-steps"></div>
+          <div class="saved-files" id="inference-files"></div>
+        </section>
+        <section class="lane single" aria-labelledby="diagnostics-heading">
+          <h3 id="diagnostics-heading">Analyze results</h3>
+          <div class="steps" id="diagnostics-steps"></div>
+        </section>
+        <section class="lane two-up" aria-labelledby="results-heading">
+          <h3 id="results-heading">Share results</h3>
+          <div class="steps" id="results-steps"></div>
+        </section>
+      </div>
+    </section>
+    <section class="detail" id="detail" aria-labelledby="detail-title" hidden>
+      <div class="detail-head">
+        <div><p class="kicker" id="detail-lane"></p><h2 tabindex="-1" id="detail-title"></h2></div>
+        <button id="close-detail" type="button">Close details</button>
+      </div>
+      <p class="detail-intro" id="detail-description"></p>
+      <div class="detail-grid">
+        <div>
+          <div class="interface" id="detail-interface"></div>
+          <div class="related" id="related"></div>
+        </div>
+        <figure class="example">
+          <h3 id="example-title"></h3>
+          <canvas id="example-chart" width="600" height="268" role="img"></canvas>
+          <img id="paper-example" src="assets/workflow/workflow-paper.png" alt="Paper Figure 3, computation accuracy versus time" hidden>
+          <div id="example-legend" class="legend"></div>
+          <figcaption id="example-caption"></figcaption>
+        </figure>
+      </div>
+      <details id="api">
+        <summary>Python API and source files</summary>
+        <div id="api-content"></div>
+      </details>
+    </section>
+    <div class="workflow-links"><a data-config-href="repoUrl" rel="noopener">GitHub repository</a><a href="assets/workflow/reference/docs/code/architecture.md.html">Architecture guide</a><a href="assets/workflow/reference/notebooks/paper_figures.ipynb.html">Paper notebook</a><a href="assets/workflow/reference/README.md.html">Release README</a></div>
+    <noscript><p>Open the <a href="assets/workflow/reference/docs/code/architecture.md.html">architecture guide</a> for the text version of this workflow.</p></noscript>
+    </div>
+  </main>
+  <div id="site-footer"></div>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Optical Potential Explorer | LROM Scattering</title>
+  <link rel="stylesheet" href="assets/site.css"><link rel="stylesheet" href="assets/workbench.css">
+  <script defer src="assets/nav.js"></script><script defer src="assets/plot.js"></script>
+
+  <script defer src="assets/global-kd-data.js"></script><script defer src="assets/global-kd.js"></script>
+  <script defer src="assets/data-measurements.js"></script><script defer src="assets/data-predictions.js"></script>
+  <script defer src="assets/data-corpus-predictions.js"></script><script defer src="assets/nuclide-data.js"></script><script defer src="assets/kinematics.js"></script>
+  <script defer src="assets/calibration-engine.js"></script><script defer src="assets/explorer-browser-data.js"></script><script defer src="assets/explorer-browser.js"></script>
+  <script defer src="assets/site-config.js"></script><script defer src="assets/local-optical.js"></script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <div id="site-nav"></div>
+  <main class="shell optical-shell">
+    <header class="page-intro"><h1>Optical Potential Explorer</h1><p>Explore a live neutron cross section, compare with measured data, or inspect predictions from the manuscript calibration.</p></header>
+    <section class="optical-workspace"><aside class="panel stack workbench optical-controls" aria-label="Optical potential controls">
+      <div id="local-kinematics" class="control-strip optical-location">
+        <label>Neutrons N <input type="number" min="0" max="177" step="1"></label>
+        <label>Protons Z <input type="number" min="0" max="118" step="1"></label>
+        <label>Beam energy [MeV] <input type="number" min="5" max="100" step="any"></label>
+        <output aria-live="polite"></output>
+        <button type="button" class="button secondary" data-open-nuclides>Nuclear chart</button><svg data-nuclide-dock class="nuclide-map optical-mini-map" viewBox="0 0 620 350" role="img" aria-label="Active isotope on the chart of nuclides"></svg>
+        <dialog class="panel workbench-map"><form method="dialog"><button class="button secondary">Close</button></form><h2>Chart of nuclides</h2><p class="note">Select a nuclide to move the star. A marked isotope has elastic-scattering measurements in the catalog. Selecting one opens the closest measured energy within the live range when available.</p><div class="chart-legend nuclide-legend"><span><i class="known"></i>Known nuclide</span><span><i class="mass"></i>Experimentally constrained mass</span><span><i class="stable"></i>Stable</span><span><i class="dot measured"></i>Scattering data</span></div><svg class="nuclide-map" viewBox="0 0 620 365" role="group" aria-label="Nuclides by neutron and proton number"></svg><p class="note"><a href="https://doi.org/10.1088/1674-1137/abddb0">AME2020</a> · <a href="https://doi.org/10.1088/1674-1137/abddae">NUBASE2020</a> · Layout inspired by the <a href="https://people.physics.anu.edu.au/~ecs103/chart/">Colourful Nuclide Chart</a>.</p></dialog>
+      </div>
+      <label class="control-strip workbench-energy">Scan energy <input id="local-energy" type="range" min="5" max="100" step=".01" value="13.9"></label>
+      <div class="story-steps" aria-label="Optical potential mode">
+        <button type="button" id="local-mode-local" aria-pressed="true">Local parameters</button>
+        <button type="button" id="local-mode-global" aria-pressed="false">Global KD coefficients</button>
+      </div>
+      <p class="note" id="local-mode-note"></p>
+      <div class="control-strip"><button id="local-reset" type="button" class="button secondary">Reset local potential to KD</button></div>
+      <div id="local-parameters"></div><details><summary>Measurements and posterior predictions</summary>      <div class="control-strip">
+        <label>Measured record <select id="local-record"></select></label>
+        <label>Prediction <select id="local-view"><option value="live">Live potential</option><option value="predictive">Archived predictive bands</option><option value="optical">Archived optical-only bands</option><option value="draws">Archived optical draws</option></select></label>
+        
+        <a id="local-download" class="button secondary" hidden download>Download cross-section draws</a>
+      </div>
+</details></aside><article class="panel stack workbench optical-results">      <div class="two-plots workbench-charts">
+        <div><h2 id="local-plot-title">Elastic cross section</h2><svg class="plot" viewBox="0 0 620 330" id="local-curve" role="img" aria-label="Elastic differential cross section"></svg><div id="local-cross-legend" class="chart-legend" aria-label="Cross-section legend"></div><p id="local-status" class="note" role="status"></p></div>
+        <div><h2>Optical potential</h2><svg class="plot" viewBox="0 0 520 285" id="local-potential" role="img" aria-label="Local Woods–Saxon potential terms"></svg><div class="chart-legend" id="local-legend" aria-label="Potential terms and slider colors"></div></div>
+      </div>
+      <details><summary>Plot bounds</summary><div class="control-strip">
+        <label>Cross section min (power of 10) <input id="local-ymin" type="number" min="-12" max="11" value="-4"></label>
+        <label>Cross section max (power of 10) <input id="local-ymax" type="number" min="-11" max="12" value="5"></label>
+        <label>Potential min [MeV] <input id="local-pmin" type="number" value="-70"></label>
+        <label>Potential max [MeV] <input id="local-pmax" type="number" value="10"></label>
+      </div></details>
+
+      <details><summary>Model coverage</summary><p class="note">The live Explorer evaluates three neutron-elastic models in your browser, covering 5–100 MeV. It switches models at 28 and 53 MeV, assigning each boundary to the higher-energy window. Each model uses only sampled values of the scaled optical potential as predictors. The chart marks isotopes with measured scattering records. The live model uses the bundled AME2020 chart, which includes extrapolated masses. The Bayesian Lab and archived global fit use their own model coverage.</p></details>
+      <div class="action-row"><a class="button secondary" id="local-calibrate" href="calibration.html" aria-describedby="local-calibrate-pseudo local-calibrate-unavailable">Fit this case</a><span id="local-calibrate-pseudo" class="fit-pseudo" hidden><span aria-hidden="true">⚠</span> Pseudo-data only</span></div>
+      <p class="note" id="local-calibrate-unavailable" hidden>This case is outside the Bayesian Lab’s fit range (5–30 MeV, N = 10–126 and Z = 12–83).</p>
+      <p class="note">For side-by-side comparisons and measurement CSVs, open the <a href="figures.html#paper-cross-sections">cross-section catalog</a>.</p>
+    </article></section>
+  </main><div id="site-footer"></div>
+</body>
+</html>
+
+
+
+
+
+
+

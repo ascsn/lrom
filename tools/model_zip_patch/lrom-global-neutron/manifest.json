@@ -1,0 +1,68 @@
+{
+  "model": "kd-neutron-calibration-three-window-scaled-potential-v1",
+  "edges_mev": [
+    5,
+    28,
+    53,
+    100
+  ],
+  "energy_routing": "fixed; internal boundary selects higher window",
+  "training_support_mev": [
+    [
+      5,
+      35
+    ],
+    [
+      21,
+      60
+    ],
+    [
+      46,
+      100
+    ]
+  ],
+  "training_snapshots": [
+    884,
+    1150,
+    1592
+  ],
+  "basis_size_per_channel": 18,
+  "potential_predictors_per_channel": 22,
+  "standalone_controls": [],
+  "partial_wave_l_max": 46,
+  "units": "mb/sr",
+  "angle_frame": "center of mass",
+  "display_angle_grid_deg": [
+    0,
+    180,
+    1
+  ],
+  "model_files": [
+    "models/window_0_potential_only.pkl",
+    "models/window_1_potential_only.pkl",
+    "models/window_2_potential_only.pkl"
+  ],
+  "sha256": {
+    "models/window_0_potential_only.pkl": "0a2f8534b588ecbd968b5ba8f7c3ec389b9aa940d6725bcc7c4a993fd577a1f0",
+    "models/window_1_potential_only.pkl": "3afda66c7ea58f40261e78eb24e1a631a5733cfe1d72d548561fa9d71e9c1bb2",
+    "models/window_2_potential_only.pkl": "db68e3c86b9563522b8cb549ec4b71af921014860885cbada2d80cb1c01cdcd5",
+    "chart.csv": "7692de9b05fa965e39375769f37aaf4e5ecde689c52625cc3b821208091841cf",
+    "explorer_emulator.py": "d0fda840174a017bc891d7513482dc1096876aacc2f480d24dcf1520c9465159",
+    "lrom/__init__.py": "7d6b471a1967c8ba4a0e18803fdef7041e9e662066691a4da9541418b212158f",
+    "lrom/_packed.py": "fc7579aee10bb2ff2fdc4d26fc612268687eac77160e1bd5043818d1e09d27d2",
+    "lrom/backends.py": "346f6bebae0c530ec6b5b0701e33ea2a4b2b390cb8b19ad0bf1cda20f0499ec1",
+    "lrom/channels.py": "abc5bc59ab2e071789d621b17bff1edd433960fa9d77afe64e8d6c96039a1302",
+    "lrom/curated_data.py": "33c0b3683e151a3480f2a60e1e038fcf0306ef5c7b42e7fd53ca76dca53badd0",
+    "lrom/data.py": "c27a1eab09a550643e10f3a19f1b2468ea73ddbe0985df9ef43d94b390df23ba",
+    "lrom/deployment.py": "9844e3492f5f39a71a64b3d0fcab3110272b7f0172017ea6d20b5d17c7d8226c",
+    "lrom/diagnostics.py": "06b92f761fc2c61413576af7df10baa7445b5653db2559916301c29a020c43cd",
+    "lrom/emulator.py": "14ad3d1e6d04f9d7bf267d46ec4bfde59cecfd030d1289fa6a7a6d95c2ec11e6",
+    "lrom/fom.py": "a907e28886ce83453b07246d5f9db252e00b65c1afd2e7e8e3fa57a09fff72b5",
+    "lrom/global_kd.py": "14f148f904b6e7d12d0c70dfc50dea8fe73a8a15e4f5eaab1d82873c3bf753b0",
+    "lrom/observables.py": "cc13f49e85a44d1eaf2d7bcad9ff649677cc130f5e7c041c11ca6647c2a8cc1a",
+    "lrom/physics.py": "75ec9e20e13aa79a3b1afe9d8bcae9321809081fb76b9e16aa243548c7ce62fc",
+    "lrom/pretrained.py": "d0a5f1069d910e32c7a3ffb7c5b69a508720a9ccd8d5016c9df67cbab3154e17",
+    "lrom/problem.py": "0f492f2231a19bb4002de7f83f9959e4ed7c94cf24a99723b3c454744bfcebca",
+    "lrom/reduced.py": "780dc2488d83487e27209819baeb2c570774bea30c0cf6cb5eb4e75fa7293615"
+  }
+}

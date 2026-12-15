@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>examples/single_wave.py | LROM Scattering</title>
+<link rel="stylesheet" href="../../workflow.css">
+<link rel="stylesheet" href="../../reference.css">
+<link rel="icon" href="../../../../favicon.svg" type="image/svg+xml"></head>
+<body class="workflow-reference-page"><main class="workflow-reference">
+<nav aria-label="Workflow references"><a href="../../../../workflow.html">How the code works</a> <a href="../../../../index.html">Companion home</a></nav>
+<h1>examples/single_wave.py</h1><pre><code>&quot;&quot;&quot;Train one radial channel and compare a held-out wavefunction to Numerov.&quot;&quot;&quot;
+import numpy as np
+
+from lrom import BasisConfig, MaxVol, NumerovFOM, ScatteringLROM, ScatteringProblem
+
+
+def run(solver=None):
+    problem = ScatteringProblem(potential=&quot;real_woods_saxon&quot;, l_max=0)
+    reference = problem.reference_sample
+    widths = np.linspace(.90, 1.10, 5)
+    samples = [dict(reference, Vv=reference[&quot;Vv&quot;] * depth, Rv=reference[&quot;Rv&quot;] * radius)
+               for depth in (.9, 1., 1.1) for radius in widths]
+    solver = NumerovFOM() if solver is None else solver
+    snapshots = problem.generate_training_data(samples, fom=solver)
+    emulator = ScatteringLROM(problem, BasisConfig(size=4), MaxVol(count=2)).train(snapshots)
+
+    held_out = dict(reference, Vv=1.04 * reference[&quot;Vv&quot;], Rv=.97 * reference[&quot;Rv&quot;])
+    channel = problem.channels[0]
+    exact, exact_s = solver.solve(problem, held_out, channel)
+    prediction = emulator.predict(held_out)
+    return (float(np.linalg.norm(prediction.wavefunction(channel) - exact) / np.linalg.norm(exact)),
+            float(abs(prediction.s_matrix(channel) - exact_s)))
+
+
+if __name__ == &quot;__main__&quot;:
+    wave_error, scattering_error = run()
+    print(f&quot;Held-out wavefunction relative L2 error: {wave_error:.3g}&quot;)
+    print(f&quot;Held-out S-matrix absolute error: {scattering_error:.3g}&quot;)
+</code></pre>
+</main></body></html>

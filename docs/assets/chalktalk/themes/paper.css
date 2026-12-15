@@ -1,0 +1,92 @@
+/* chalktalk-theme: paper
+   the default preset: light, a plain scientific-figure register (ink on paper, one data colour, one highlight colour,
+   offset axes, visible error bars, no glows, gradients, shadows or caps).
+   preset: copied into each new deck; editing it with chalktalk tools forks it (paper -> paper-1). */
+:root[data-theme="paper"] {
+/* <ct-tokens> one token per line; edited by chalktalk tools */
+  --ct-bg: #FBFAF6;
+  --ct-letterbox: #E6E4DE;
+  --ct-ink: #1C1C1E;
+  --ct-muted: #55595F;
+  --ct-faint: #8A8D93;
+  --ct-grid: #E3E1DA;
+  --ct-accent: #1F5EA8;
+  --ct-accent2: #B8321F;
+  --ct-decor: var(--ct-accent);
+  --ct-cat1: #1F5EA8;
+  --ct-cat2: #C2552B;
+  --ct-cat3: #2E7D4F;
+  --ct-cat4: #7B4FA6;
+  --ct-cat5: #A37A12;
+  --ct-cat6: #2A8A99;
+  --ct-cat7: #A23B72;
+  --ct-cat8: #5F6B7A;
+  --ct-pos: #2E7D4F;
+  --ct-neg: #B8321F;
+  --ct-map-lo: #2B5C8A;
+  --ct-map-mid: #F2EFE8;
+  --ct-map-hi: #B8432F;
+  --ct-font: "Avenir Next", "Avenir", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --ct-font-math: "STIX Two Math", "Cambria Math", "Latin Modern Math", "STIX Two Text", serif;
+  --ct-font-mono: "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --ct-size-display: 76px;
+  --ct-size-title: 50px;
+  --ct-size-subtitle: 32px;
+  --ct-size-body: 36px;
+  --ct-size-label: 32px;
+  --ct-size-small: 27px;
+  --ct-size-caption: 30px;
+  --ct-size-math: 34px;
+  --ct-size-footer: 24px;
+  --ct-weight-title: 600;
+  --ct-weight-body: 400;
+  --ct-title-line-height: 1.15;
+  --ct-line-height: 1.25;
+  --ct-text-floor: 24px;
+  --ct-footer-floor: 24px;
+  --ct-margin-x: 80px;
+  --ct-title-top: 44px;
+  --ct-subtitle-top: 120px;
+  --ct-content-top: 140px;
+  --ct-content-bottom: 120px;
+  --ct-gutter: 64px;
+  --ct-gap-para: 36px;
+  --ct-caption-bottom: 46px;
+  --ct-axis-offset: 12px;
+  --ct-tick-len: 10px;
+  --ct-tick-gap: 8px;
+  --ct-axis-title-gap: 14px;
+  --ct-ease: cubicInOut;
+  --ct-motion-scale: 1;
+  --ct-dur-fade: 0.6s;
+  --ct-dur-draw: 1s;
+  --ct-dur-data: 1.2s;
+  --ct-point: var(--ct-ink);
+  --ct-point-r: 7px;
+  --ct-bar: var(--ct-ink);
+  --ct-curve: var(--ct-accent);
+  --ct-draw: var(--ct-accent);
+  --ct-draw-opacity: 0.1;
+  --ct-band: var(--ct-accent);
+  --ct-band-opacity: 0.16;
+  --ct-ref: var(--ct-faint);
+  --ct-axis: var(--ct-muted);
+  --ct-ring: var(--ct-accent2);
+  --ct-leader: var(--ct-accent2);
+  --ct-highlight: var(--ct-accent2);
+  --ct-object: var(--ct-grid);
+  --ct-object-2: var(--ct-faint);
+  --ct-stroke-axis: 2px;
+  --ct-stroke-curve: 3.5px;
+  --ct-stroke-bar: 2.5px;
+  --ct-stroke-draw: 1.25px;
+  --ct-stroke-thin: 2px;
+  --ct-stroke-ring: 3.5px;
+  --ct-dash: 10 8;
+  --ct-dim-opacity: 0.35;
+  --ct-pv-bg: #202226;
+  --ct-pv-fg: #ECEAE4;
+  --ct-pv-accent: #7FB2F0;
+/* </ct-tokens> */
+}
+/* free CSS below (fonts the presenter adds, theme-specific rules); never touched by tools */

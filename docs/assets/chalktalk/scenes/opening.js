@@ -1,0 +1,1 @@
+(function(){'use strict';var Q=CT.lib('review2');CT.scene({id:"opening",chrome:false,build:Q.titleBuild,steps:[{id:"title",dur:2,update:function(t,S){Q.titleFrame(S,0,t);}},{id:"emulation",dur:2,update:function(t,S){Q.titleFrame(S,1,t);}},{id:"building",dur:2,update:function(t,S){Q.titleFrame(S,2,t);}},{id:"discovery",dur:2,update:function(t,S){Q.titleFrame(S,3,t);}}]});})();

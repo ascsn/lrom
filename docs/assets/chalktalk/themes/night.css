@@ -1,0 +1,93 @@
+/* chalktalk-theme: night
+   dark and plain: the same layout and motion as paper on a dark stage.
+   preset: copied into each new deck; editing it with chalktalk tools forks it (night -> night-1). */
+:root[data-theme="night"] {
+/* <ct-tokens> one token per line; edited by chalktalk tools */
+  --ct-bg: #15171B;
+  --ct-letterbox: #050607;
+  --ct-ink: #ECEBE6;
+  --ct-muted: #A9ADB5;
+  --ct-faint: #7D828B;
+  --ct-grid: #2A2D33;
+  --ct-accent: #6AA9F0;
+  --ct-accent2: #FF7A59;
+  --ct-decor: var(--ct-accent);
+  --ct-cat1: #6AA9F0;
+  --ct-cat2: #FF8A5B;
+  --ct-cat3: #6CC48F;
+  --ct-cat4: #B89AE0;
+  --ct-cat5: #E0BE5C;
+  --ct-cat6: #6FCAD6;
+  --ct-cat7: #E68AB8;
+  --ct-cat8: #A3ADBA;
+  --ct-pos: #6CC48F;
+  --ct-neg: #FF7A59;
+  --ct-map-lo: #6AA9F0;
+  --ct-map-mid: #2A2D33;
+  --ct-map-hi: #FF8A65;
+  --ct-font: "Avenir Next", "Avenir", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --ct-font-math: "STIX Two Math", "Cambria Math", "Latin Modern Math", "STIX Two Text", serif;
+  --ct-font-mono: "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --ct-size-display: 76px;
+  --ct-size-title: 50px;
+  --ct-size-subtitle: 32px;
+  --ct-size-body: 36px;
+  --ct-size-label: 32px;
+  --ct-size-small: 27px;
+  --ct-size-caption: 30px;
+  --ct-size-math: 34px;
+  --ct-size-footer: 24px;
+  --ct-weight-title: 500;
+  --ct-weight-body: 400;
+  --ct-title-line-height: 1.15;
+  --ct-line-height: 1.25;
+  --ct-text-floor: 24px;
+  --ct-footer-floor: 24px;
+  --ct-margin-x: 80px;
+  --ct-title-top: 44px;
+  --ct-subtitle-top: 120px;
+  --ct-content-top: 140px;
+  --ct-content-bottom: 120px;
+  --ct-gutter: 64px;
+  --ct-gap-para: 36px;
+  --ct-caption-bottom: 46px;
+  --ct-axis-offset: 12px;
+  --ct-tick-len: 10px;
+  --ct-tick-gap: 8px;
+  --ct-axis-title-gap: 14px;
+  --ct-ease: cubicInOut;
+  --ct-motion-scale: 1;
+  --ct-dur-fade: 0.6s;
+  --ct-dur-draw: 1s;
+  --ct-dur-data: 1.2s;
+  --ct-point: var(--ct-ink);
+  --ct-point-r: 7px;
+  --ct-bar: var(--ct-ink);
+  --ct-curve: var(--ct-accent);
+  --ct-draw: var(--ct-accent);
+  --ct-draw-opacity: 0.12;
+  --ct-band: var(--ct-accent);
+  --ct-band-opacity: 0.22;
+  --ct-ref: var(--ct-faint);
+  --ct-axis: var(--ct-muted);
+  --ct-ring: var(--ct-accent2);
+  --ct-leader: var(--ct-accent2);
+  --ct-highlight: var(--ct-accent2);
+  --ct-object: var(--ct-grid);
+  --ct-object-2: var(--ct-faint);
+  --ct-stroke-axis: 2px;
+  --ct-stroke-curve: 3.5px;
+  --ct-stroke-bar: 2.5px;
+  --ct-stroke-draw: 1.25px;
+  --ct-stroke-thin: 2px;
+  --ct-stroke-ring: 3.5px;
+  --ct-dash: 10 8;
+  --ct-dim-opacity: 0.35;
+  --ct-pv-bg: #0B0C0E;
+  --ct-pv-fg: #ECEAE4;
+  --ct-pv-accent: #7FB2F0;
+/* </ct-tokens> */
+}
+/* free CSS below (fonts the presenter adds, theme-specific rules); never touched by tools */
+
+.ct-stage:has([data-ct-scene="challenges"]) > .ct-title { visibility: hidden; }

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Global optical potential | LROM Scattering</title>
+  <link rel="stylesheet" href="assets/site.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <div id="site-nav"></div>
+  <main class="shell">
+    <section class="page-intro">
+      <span class="eyebrow">Koning–Delaroche neutron potential</span>
+      <h1>Change the global optical potential</h1>
+      <p>Adjust the coefficients in the global Koning–Delaroche parametrization. Switch between the available nuclei and energies to see how the same changes affect their local optical potentials and predicted cross sections.</p>
+    </section>
+    <div class="section stack">
+      <div class="kd-layout">
+      <div class="panel stack">
+        <div class="control-strip">
+          <label for="kd-case">Target and energy <select id="kd-case"></select></label>
+          <label for="kd-coefficient">Global coefficient <select id="kd-coefficient"></select></label>
+          <label class="range" for="kd-shift">
+            <span>Fractional shift <output id="kd-shift-value" for="kd-shift"></output></span>
+            <input id="kd-shift" type="range" min="-6" max="6" value="0" step=".1">
+          </label>
+          <button type="button" class="button secondary" id="kd-reset">Reset coefficients</button>
+        </div>
+        <p id="kd-edits" class="note"></p>
+        <p id="kd-status" role="status" class="note"></p>
+      </div>
+      <div class="panel chart-card">
+        <h2>Elastic angular distribution</h2>
+        <svg class="plot" id="kd-plot" viewBox="0 0 760 350" role="img" aria-label="Neutron elastic angular distribution with reference and edited global coefficients"></svg>
+        <div class="chart-legend" aria-label="Legend">
+          <span style="color:#b3bfd0"><i class="dashed"></i>LROM at reference KD</span>
+          <span style="color:#8dccf5"><i></i>LROM with your coefficients</span>
+        </div>
+      </div>
+      </div>
+      <details class="panel">
+        <summary>View all 15 local optical inputs</summary>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th scope="col">Input</th><th scope="col" class="num">Reference</th><th scope="col" class="num">Edited</th><th scope="col" class="num">Change</th></tr></thead>
+            <tbody id="kd-local-values"></tbody>
+          </table>
+        </div>
+      </details>
+      <p class="note">Each change evaluates the 37-coefficient KD parametrization and solves the archived LROM at the selected target and energy. Coefficient changes persist when you switch cases. The controls describe a sensitivity exercise. To see how measurements update the optical strengths, use the <a href="calibration.html">Bayesian lab</a>.</p>
+    </div>
+  </main>
+  <div id="site-footer"></div>
+  <script src="assets/nav.js"></script>
+  <script src="assets/plot.js"></script>
+  <script src="assets/calibration-cases.js"></script>
+  <script src="assets/calibration-engine.js"></script>
+  <script src="assets/global-kd-data.js"></script>
+  <script src="assets/global-kd.js"></script>
+  <script src="assets/global-kd-page.js"></script>
+</body>
+</html>

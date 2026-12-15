@@ -1,0 +1,44 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the paper below."
+title: "LROM: Learned Reduced Order Model for single-nucleon Scattering"
+type: software
+version: 0.4.0
+repository-code: "https://github.com/ascsn/lrom"
+url: "https://lrom.ascsn.net/"
+license: MIT
+authors:
+  - family-names: Shiu
+    given-names: D.
+    affiliation: "Facility for Rare Isotope Beams, Michigan State University"
+  - family-names: Beyer
+    given-names: K.
+    affiliation: "Facility for Rare Isotope Beams, Michigan State University"
+  - family-names: Bonilla
+    given-names: E.
+    affiliation: "Department of Physics, University of California, Riverside"
+  - family-names: Giuliani
+    given-names: P.
+    affiliation: "Facility for Rare Isotope Beams, Michigan State University"
+  - family-names: Godbey
+    given-names: K.
+    affiliation: "Facility for Rare Isotope Beams, Michigan State University"
+  - family-names: Nunes
+    given-names: F. M.
+    affiliation: "Facility for Rare Isotope Beams and Department of Physics and Astronomy, Michigan State University"
+preferred-citation:
+  type: article
+  title: "LROM: Learned Reduced Order Model for single-nucleon Scattering"
+  status: in-preparation
+  authors:
+    - family-names: Shiu
+      given-names: D.
+    - family-names: Beyer
+      given-names: K.
+    - family-names: Bonilla
+      given-names: E.
+    - family-names: Giuliani
+      given-names: P.
+    - family-names: Godbey
+      given-names: K.
+    - family-names: Nunes
+      given-names: F. M.

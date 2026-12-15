@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Method in detail | LROM Scattering</title>
+  <link rel="stylesheet" href="assets/site.css">
+  <script defer src="assets/nav.js"></script>
+  <script defer src="assets/method.js"></script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <div id="site-nav"></div>
+  <main class="shell">
+    <header class="page-intro">
+      <a class="eyebrow" href="https://speedingup.ascsn.net/">Animations adapted from the LROM chalk talk</a>
+      <h1>Method in detail</h1>
+      <p>Follow the equations from a scattering calculation to a learned reduced model. Advance one frame at a time, or jump to a chapter.</p>
+    </header>
+    <section class="panel method-deck" id="method-deck" aria-label="Step-by-step explanation of LROM">
+      <div id="method-chapters" class="story-steps" aria-label="Chapters"></div>
+      <figure>
+        <div class="method-image"><iframe id="method-frame" src="assets/chalktalk/index.html?quiet=1" title="Animated LROM chalk talk" allowfullscreen></iframe></div>
+        <figcaption><strong id="method-title"></strong><p class="note" id="method-caption"></p></figcaption>
+      </figure>
+      <div class="story-controls">
+        <button class="button secondary" id="method-prev" type="button">Previous</button>
+        <button class="button" id="method-next" type="button">Next</button>
+        <span class="note" id="method-step" aria-live="polite"></span>
+        <button class="button secondary" id="method-fullscreen" type="button">Present full screen</button>
+      </div>
+    </section>
+    <p class="section note">The chalk-talk wavefunction sequence is a teaching example. Explore the <a href="figures.html#potential">paper’s Woods–Saxon calculations</a> or continue to the <a href="calibration.html">Bayesian lab</a>. These scenes are the opening part of a longer talk; the full chalk talk is at <a href="https://speedingup.ascsn.net/">speedingup.ascsn.net</a>.</p>
+    <section class="section method-history" aria-labelledby="history-heading">
+      <h2 id="history-heading">Historical context</h2>
+      <p>Learning reduced-order equations from data builds on decades of work in other fields. Earlier approaches include:</p>
+      <ul>
+        <li>Burohman et al. (2023), <cite>From Data to Reduced-Order Models via Generalized Balanced Truncation</cite></li>
+        <li>Almunif, Fan &amp; Miao (2020), <cite>A Tutorial on Data-Driven Eigenvalue Identification: Prony Analysis, Matrix Pencil, and Eigensystem Realization Algorithm</cite></li>
+        <li>Couplet, Basdevant &amp; Sagaut (2005), <cite>Calibrated Reduced-Order POD-Galerkin System for Fluid Flow Modelling</cite></li>
+        <li>Bradde et al. (2022), <cite>Data-Driven Extraction of Uniformly Stable and Passive Parameterized Macromodels</cite></li>
+        <li>Sharma, Ajjarapu &amp; Vaidya (2022), <cite>Data-Driven Identification of Nonlinear Power System Dynamics Using Output-Only Measurements</cite></li>
+        <li>Degroote, Vierendeels &amp; Willcox (2010), <cite>Interpolation among Reduced-Order Matrices to Obtain Parameterized Models for Design, Optimization and Probabilistic Analysis</cite></li>
+      </ul>
+      <p>Parametric matrix models (Cook et al. 2025, <cite>Nature Communications</cite>) are a recent machine-learning approach with connections to some of these methods.</p>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+</body>
+</html>

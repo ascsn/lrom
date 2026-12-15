@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>paper/calibration/__init__.py | LROM Scattering</title>
+<link rel="stylesheet" href="../../../workflow.css">
+<link rel="stylesheet" href="../../../reference.css">
+<link rel="icon" href="../../../../../favicon.svg" type="image/svg+xml"></head>
+<body class="workflow-reference-page"><main class="workflow-reference">
+<nav aria-label="Workflow references"><a href="../../../../../workflow.html">How the code works</a> <a href="../../../../../index.html">Companion home</a></nav>
+<h1>paper/calibration/__init__.py</h1><pre><code>&quot;&quot;&quot;Run the paper's frozen Figure 4 pipeline in an isolated Python process.&quot;&quot;&quot;
+from __future__ import annotations
+
+from hashlib import file_digest
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+ARCHIVE = Path(__file__).with_name(&quot;_archive&quot;)
+PAPER_POSTERIOR_SHA256 = &quot;5febd0a5b3e9d68b1097141d12d8145acc73a6d52a0ff4b89ac9106496e211e8&quot;
+PINNED = ARCHIVE / &quot;inputs.json&quot;
+
+
+def sha256(path):
+    with Path(path).open(&quot;rb&quot;) as stream:
+        return file_digest(stream, &quot;sha256&quot;).hexdigest()
+
+
+def _verify(source):
+    entries = json.loads(PINNED.read_text(encoding=&quot;utf-8&quot;))
+    for relative, expected in entries.items():
+        file = source / relative
+        if not file.is_file():
+            raise FileNotFoundError(f&quot;{file} is missing from the extracted compact bundle&quot;)
+        if sha256(file) != expected:
+            raise ValueError(f&quot;{relative} differs from the pinned Figure 4 inputs&quot;)
+    if not (source / &quot;kyle_ce_20261127&quot;).is_dir():
+        raise FileNotFoundError(&quot;Expected kyle_ce_20261127 alongside kd_spin_orbit_ay&quot;)
+    return entries
+
+
+def _run(script, source, output, arguments, *, python, platform, archived_core):
+    env = os.environ.copy()
+    # Explicitly select the core that the trusted checkpoint resolves against.
+    release = ARCHIVE.parents[2]
+    import_paths = [str(source / &quot;kd_spin_orbit_ay&quot;), str(release)]
+    if not archived_core:
+        import_paths.insert(0, str(release / &quot;src&quot;))
+    if env.get(&quot;LROM_ARCHIVE_DEPS&quot;):
+        import_paths.append(env[&quot;LROM_ARCHIVE_DEPS&quot;])
+    env.update(PYTHONPATH=os.pathsep.join(import_paths),
+               KYLE_CE_ROOT=str(source / &quot;kyle_ce_20261127&quot;),
+               JAX_ENABLE_X64=&quot;true&quot;, JAX_PLATFORMS=platform, MPLBACKEND=&quot;Agg&quot;,
+               OPENBLAS_NUM_THREADS=&quot;1&quot;, OMP_NUM_THREADS=&quot;1&quot;,
+               XLA_PYTHON_CLIENT_PREALLOCATE=&quot;false&quot;)
+    return subprocess.run([os.fspath(python or sys.executable), &quot;-u&quot;, str(ARCHIVE / script),
+                           str(output), *map(str, arguments)], cwd=source, env=env, check=True)
+
+
+def _paths(reproduce, output):
+    source, destination = Path(reproduce).resolve(), Path(output).resolve()
+    if destination == source or source in destination.parents:
+        raise ValueError(&quot;Use a writable output directory outside the frozen reproduce tree&quot;)
+    inputs = _verify(source)
+    destination.mkdir(parents=True, exist_ok=True)
+    return source, destination, inputs
+
+
+def sample(reproduce, output, *, seconds=8*60*60, total=8192, preflight=False,
+           python=None, platform=&quot;cpu&quot;, archived_core=False):
+    &quot;&quot;&quot;Run, resume, or preflight the pinned calibration behind Figure 4.
+
+    reproduce is the extracted archive's reproduce directory. output holds
+    the resulting files and restart state. seconds caps the current sampling
+    session and total is the target number of posterior samples. preflight
+    verifies the likelihood without starting the sampler. python optionally
+    points to the executable with archive dependencies. platform selects
+    the JAX backend. archived_core selects the original scattering core.
+    &quot;&quot;&quot;
+    if seconds &lt;= 0 or total &lt;= 0:
+        raise ValueError(&quot;seconds and total must be positive&quot;)
+    source, destination, inputs = _paths(reproduce, output)
+    arguments = [&quot;--seconds&quot;, seconds, &quot;--total&quot;, total]
+    if preflight:
+        arguments.append(&quot;--preflight&quot;)
+    saved = destination / &quot;posterior.npz&quot;
+    if not preflight and saved.exists() and not (destination / &quot;latest.state&quot;).exists():
+        raise FileExistsError(&quot;Use an empty run directory or resume from its latest.state&quot;)
+    manifest = destination / &quot;calibration_inputs.json&quot;
+    provenance = dict(inputs=inputs, platform=platform, seed=91657,
+                      lrom_core=&quot;archive&quot; if archived_core else &quot;release&quot;)
+    if not preflight and (destination / &quot;latest.state&quot;).exists():
+        if manifest.exists() and json.loads(manifest.read_text(encoding=&quot;utf-8&quot;)) != provenance:
+            raise ValueError(&quot;Resume with the checkpoint's original calibration inputs and platform&quot;)
+        if not manifest.exists() and not archived_core:
+            raise ValueError(&quot;An older checkpoint without a manifest requires --archived-core&quot;)
+    if not preflight or not manifest.exists():
+        manifest.write_text(json.dumps(provenance, indent=2) + &quot;\n&quot;, encoding=&quot;utf-8&quot;)
+    return _run(&quot;run_heldout_poco.py&quot;, source, destination, arguments,
+                python=python, platform=platform, archived_core=archived_core)
+
+
+def render(reproduce, posterior, output, *, allow_other_posterior=False, python=None,
+           platform=&quot;cpu&quot;, archived_core=False):
+    &quot;&quot;&quot;Rebuild Figure 4 from a saved weighted posterior.
+
+    reproduce is the extracted archive's reproduce directory, posterior is
+    an NPZ of weighted draws, and output receives the figures and summaries.
+    allow_other_posterior explicitly permits a freshly sampled archive.
+    python, platform, and archived_core follow the sample options.
+    &quot;&quot;&quot;
+    source, destination, inputs = _paths(reproduce, output)
+    posterior = Path(posterior).resolve()
+    checksum = sha256(posterior)
+    if checksum != PAPER_POSTERIOR_SHA256 and not allow_other_posterior:
+        raise ValueError(&quot;For a fresh calibration export, use --allow-other-posterior explicitly&quot;)
+    target = destination / &quot;posterior.npz&quot;
+    if posterior != target:
+        if target.exists() and sha256(target) != checksum:
+            raise FileExistsError(f&quot;{target} already contains a different posterior&quot;)
+        if not target.exists():
+            temp = target.with_suffix(&quot;.tmp&quot;)
+            shutil.copyfile(posterior, temp)
+            temp.replace(target)
+    (destination / &quot;figure4_inputs.json&quot;).write_text(
+        json.dumps(dict(inputs=inputs, posterior_sha256=checksum,
+                        lrom_core=&quot;archive&quot; if archived_core else &quot;release&quot;,
+                        original_paper_posterior=checksum == PAPER_POSTERIOR_SHA256),
+                   indent=2) + &quot;\n&quot;, encoding=&quot;utf-8&quot;)
+    return _run(&quot;report_heldout_poco.py&quot;, source, destination, [],
+                python=python, platform=platform, archived_core=archived_core)
+</code></pre>
+</main></body></html>

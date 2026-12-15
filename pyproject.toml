@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scattering-lrom"
+version = "0.4.0"
+description = "Learned reduced-order models for neutron elastic scattering"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = ["numpy>=2.0", "scipy>=1.13"]
+
+[project.optional-dependencies]
+data = ["pandas>=2.2"]
+paper = ["matplotlib>=3.9", "pandas>=2.2", "jupyterlab", "nbclient", "nbformat"]
+dev = ["pytest>=8"]
+gpu = ["jax>=0.6"]
+calibration = ["pocomc==1.2.6"]
+
+[project.urls]
+Homepage = "https://lrom.ascsn.net/"
+Documentation = "https://lrom.ascsn.net/workflow.html"
+Repository = "https://github.com/ascsn/lrom"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

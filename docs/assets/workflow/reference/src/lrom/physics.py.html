@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>src/lrom/physics.py | LROM Scattering</title>
+<link rel="stylesheet" href="../../../workflow.css">
+<link rel="stylesheet" href="../../../reference.css">
+<link rel="icon" href="../../../../../favicon.svg" type="image/svg+xml"></head>
+<body class="workflow-reference-page"><main class="workflow-reference">
+<nav aria-label="Workflow references"><a href="../../../../../workflow.html">How the code works</a> <a href="../../../../../index.html">Companion home</a></nav>
+<h1>src/lrom/physics.py</h1><pre><code>&quot;&quot;&quot;Physics ingredients shared by the independent FOM and the LROM.
+
+Lengths are in fm and energies/masses are in MeV (with c=1).  The parameter
+ordering follows the reference 40Ca calculation and ROSE's ``KD_simple``
+interaction. None of the functions in this file depends on ROSE.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Callable
+
+import numpy as np
+
+from .global_kd import kd_parameters_from_coefficients
+
+HBAR_C = 197.3269804  # MeV fm
+AMU = 931.49410242  # MeV
+MASS_NEUTRON = 1.008665 * AMU
+MASS_PROTON = 1.007276 * AMU
+MASS_PION_INVERSE_FM = np.sqrt(0.5)
+
+FULL_PARAMETER_NAMES = (
+    &quot;Vv&quot;, &quot;Wv&quot;, &quot;Wd&quot;, &quot;Vso&quot;, &quot;Rv&quot;, &quot;Rd&quot;, &quot;Rso&quot;, &quot;av&quot;, &quot;ad&quot;, &quot;aso&quot;
+)
+
+KD_PARAMETER_NAMES = (
+    &quot;Vv&quot;, &quot;Rv&quot;, &quot;av&quot;, &quot;Wv&quot;, &quot;Rwv&quot;, &quot;awv&quot;, &quot;Wd&quot;, &quot;Rd&quot;, &quot;ad&quot;,
+    &quot;Vso&quot;, &quot;Rso&quot;, &quot;aso&quot;, &quot;Wso&quot;, &quot;Rwso&quot;, &quot;awso&quot;,
+)
+
+
+@dataclass(frozen=True)
+class PotentialModel:
+    &quot;&quot;&quot;Named optical-potential parameterization used by a scattering problem.&quot;&quot;&quot;
+
+    name: str
+    parameter_names: tuple[str, ...]
+    evaluator: Callable
+    central_values: Callable
+    global_parameter_map: Callable | None = None
+
+    def evaluate(
+        self, radius: np.ndarray, omega: np.ndarray, spin_orbit_factor: float = 0.0
+    ) -&gt; np.ndarray:
+        &quot;&quot;&quot;Evaluate the potential at the requested radii.&quot;&quot;&quot;
+        return self.evaluator(radius, omega, spin_orbit_factor)
+
+    def reference_parameters(self, target_a: int = 40) -&gt; np.ndarray:
+        &quot;&quot;&quot;Return the model's default parameter vector for a target mass.&quot;&quot;&quot;
+        return np.asarray(self.central_values(target_a), dtype=float)
+
+    def parameters_for(self, target_a: int, target_z: int, lab_energy: float) -&gt; np.ndarray:
+        &quot;&quot;&quot;Return parameters at one physical location, using a global map if present.&quot;&quot;&quot;
+        if self.global_parameter_map is None:
+            return self.reference_parameters(target_a)
+        return np.asarray(
+            self.global_parameter_map(target_a, target_z, lab_energy), dtype=float
+        )
+
+
+def two_body_kinematics(
+    target_a: int,
+    target_z: int,
+    projectile_a: int,
+    projectile_z: int,
+    lab_energy: float,
+    *,
+    target_binding_energy: float,
+    projectile_binding_energy: float = 0.0,
+) -&gt; tuple[float, float, float]:
+    &quot;&quot;&quot;Return effective reduced mass, COM energy, and relativistic momentum.
+
+    Nuclear rest masses are constructed from neutron/proton masses and supplied
+    binding energies. The effective reduced mass follows the Ingemarsson
+    fixed-energy prescription also used in ROSE. The LROM FOM remains
+    independent: all inputs and formulas are evaluated locally.
+    &quot;&quot;&quot;
+    target_n = target_a - target_z
+    projectile_n = projectile_a - projectile_z
+    target_mass = (
+        target_z * MASS_PROTON + target_n * MASS_NEUTRON - target_binding_energy
+    )
+    projectile_mass = (
+        projectile_z * MASS_PROTON
+        + projectile_n * MASS_NEUTRON
+        - projectile_binding_energy
+    )
+    com_energy = target_mass / (target_mass + projectile_mass) * lab_energy
+    projectile_com_energy = com_energy + projectile_mass
+    momentum = (
+        target_mass
+        * np.sqrt(lab_energy * (lab_energy + 2.0 * projectile_mass))
+        / np.sqrt(
+            (target_mass + projectile_mass) ** 2
+            + 2.0 * target_mass * lab_energy
+        )
+        / HBAR_C
+    )
+    effective_mu = (
+        momentum**2
+        * projectile_com_energy
+        / (projectile_com_energy**2 - projectile_mass**2)
+        * HBAR_C**2
+    )
+    return float(effective_mu), float(com_energy), float(momentum)
+
+
+def full_woods_saxon_parameters(target_a: int = 40) -&gt; np.ndarray:
+    &quot;&quot;&quot;Return the central values used in the reference 40Ca calculation.&quot;&quot;&quot;
+    values = {
+        &quot;Vv&quot;: 46.7238,
+        &quot;Wv&quot;: 1.72334,
+        &quot;Wd&quot;: 7.2357,
+        &quot;Vso&quot;: 6.1,
+        &quot;Rv&quot;: 4.0538,
+        &quot;Rd&quot;: 4.4055,
+        &quot;Rso&quot;: 1.01 * target_a ** (1.0 / 3.0),
+        &quot;av&quot;: 0.6718,
+        &quot;ad&quot;: 0.5379,
+        &quot;aso&quot;: 0.60,
+    }
+    return np.array([values[name] for name in FULL_PARAMETER_NAMES])
+
+
+def _woods_saxon_exponential(radius, center, diffuseness):
+    return np.exp(np.clip((radius - center) / diffuseness, -700.0, 700.0))
+
+
+def _woods_saxon_form(radius, center, diffuseness):
+    return 1.0 / (1.0 + _woods_saxon_exponential(radius, center, diffuseness))
+
+
+def _woods_saxon_derivative(radius, center, diffuseness):
+    exponential = _woods_saxon_exponential(radius, center, diffuseness)
+    return -(exponential / diffuseness) / (1.0 + exponential) ** 2
+
+
+def real_woods_saxon(radius: np.ndarray, omega: np.ndarray) -&gt; np.ndarray:
+    &quot;&quot;&quot;Real volume Woods–Saxon potential for ``omega=(Vv, Rv, av)``.&quot;&quot;&quot;
+    vv, rv, av = np.asarray(omega, dtype=float)
+    return -vv / (1.0 + _woods_saxon_exponential(np.asarray(radius), rv, av))
+
+
+def _real_woods_saxon_adapter(
+    radius: np.ndarray, omega: np.ndarray, spin_orbit_factor: float = 0.0
+) -&gt; np.ndarray:
+    &quot;&quot;&quot;Adapt the real Woods--Saxon to the common potential-model signature.&quot;&quot;&quot;
+    del spin_orbit_factor
+    return real_woods_saxon(radius, omega)
+
+
+def full_woods_saxon(
+    radius: np.ndarray,
+    omega: np.ndarray,
+    spin_orbit_factor: float = 0.0,
+) -&gt; np.ndarray:
+    &quot;&quot;&quot;Complex volume, surface, and spin-orbit Woods–Saxon potential.
+
+    ``spin_orbit_factor`` is ``2 l.s``: it is ``l`` for ``j=l+1/2`` and
+    ``-(l+1)`` for ``j=l-1/2``.
+    &quot;&quot;&quot;
+    vv, wv, wd, vso, rv, rd, rso, av, ad, aso = np.asarray(omega, dtype=float)
+    r = np.asarray(radius, dtype=float)
+
+    f_volume = _woods_saxon_form(r, rv, av)
+    df_surface = _woods_saxon_derivative(r, rd, ad)
+    central = -vv * f_volume - 1j * wv * f_volume + 4j * ad * wd * df_surface
+
+    df_spin = _woods_saxon_derivative(r, rso, aso)
+    spin = (
+        spin_orbit_factor * vso / MASS_PION_INVERSE_FM**2 * df_spin / r
+    )
+    return central + spin
+
+
+def kd_neutron_parameters(target_a: int, target_z: int, lab_energy: float) -&gt; np.ndarray:
+    &quot;&quot;&quot;Return the local neutron optical parameters at the original KD coefficients.&quot;&quot;&quot;
+    return kd_parameters_from_coefficients(target_a, target_z, lab_energy)
+
+
+def kd_neutron_potential(
+    radius: np.ndarray, omega: np.ndarray, spin_orbit_factor: float = 0.0
+) -&gt; np.ndarray:
+    &quot;&quot;&quot;Evaluate the 15-parameter KD neutron potential with the l·σ factor.&quot;&quot;&quot;
+    (vv, rv, av, wv, rwv, awv, wd, rd, ad,
+     vso, rso, aso, wso, rwso, awso) = np.asarray(omega, dtype=float)
+    r = np.asarray(radius, dtype=float)
+
+    central = (
+        -vv * _woods_saxon_form(r, rv, av)
+        - 1j * wv * _woods_saxon_form(r, rwv, awv)
+        + 4j * ad * wd * _woods_saxon_derivative(r, rd, ad)
+    )
+    spin = spin_orbit_factor / MASS_PION_INVERSE_FM**2 * (
+        vso * _woods_saxon_derivative(r, rso, aso) / r
+        + 1j * wso * _woods_saxon_derivative(r, rwso, awso) / r
+    )
+    return central + spin
+
+
+def _legacy_half_strength_kd(radius, omega, spin_orbit_factor=0.0):
+    &quot;&quot;&quot;Match the convention used to train the older three-window checkpoints.&quot;&quot;&quot;
+    return kd_neutron_potential(radius, omega, 0.5 * spin_orbit_factor)
+
+
+def _real_woods_saxon_reference(target_a: int) -&gt; np.ndarray:
+    &quot;&quot;&quot;Return the fixed three-parameter reference in a pickle-safe function.&quot;&quot;&quot;
+    del target_a
+    return np.array([46.7238, 4.0538, 0.6718])
+
+
+def _kd_neutron_reference(target_a: int) -&gt; np.ndarray:
+    &quot;&quot;&quot;Return the conventional stable-line KD reference for one mass.&quot;&quot;&quot;
+    return kd_neutron_parameters(target_a, target_a // 2, 14.1)
+
+
+def potential_model(name: str) -&gt; PotentialModel:
+    &quot;&quot;&quot;Return a built-in potential model by its short, user-facing name.&quot;&quot;&quot;
+    key = name.lower().replace(&quot;-&quot;, &quot;_&quot;).replace(&quot; &quot;, &quot;_&quot;)
+    if key in {&quot;full&quot;, &quot;full_optical&quot;, &quot;full_woods_saxon&quot;}:
+        return PotentialModel(
+            &quot;full_woods_saxon&quot;, FULL_PARAMETER_NAMES, full_woods_saxon,
+            full_woods_saxon_parameters,
+        )
+    if key in {&quot;real&quot;, &quot;real_woods_saxon&quot;}:
+        return PotentialModel(
+            &quot;real_woods_saxon&quot;, (&quot;Vv&quot;, &quot;Rv&quot;, &quot;av&quot;),
+            _real_woods_saxon_adapter,
+            _real_woods_saxon_reference,
+        )
+    if key in {&quot;kd&quot;, &quot;kd_neutron&quot;, &quot;koning_delaroche&quot;}:
+        return PotentialModel(
+            &quot;kd_neutron&quot;, KD_PARAMETER_NAMES, kd_neutron_potential,
+            _kd_neutron_reference,
+            kd_neutron_parameters,
+        )
+    raise ValueError(f&quot;unknown potential model: {name!r}&quot;)
+</code></pre>
+</main></body></html>

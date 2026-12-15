@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Paper figures and results | LROM Scattering</title>
+  <link rel="stylesheet" href="assets/site.css"><link rel="stylesheet" href="assets/workbench.css"><link rel="stylesheet" href="assets/data-explorer.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <div id="site-nav"></div>
+  <main class="shell">
+    <section class="page-intro">
+      <span class="eyebrow">Worked example and benchmark</span>
+      <h1>Paper figures and results</h1>
+      <p>Start with the Woods–Saxon potential and follow its effect through the reduced coordinates. Rotate the reduced-coordinate surface, then inspect a depth slice and its error.</p>
+    </section>
+    <nav class="action-row" aria-label="Figure shortcuts">
+      <a class="button secondary" href="#potential">Potential and wavefunction</a>
+      <a class="button secondary" href="#coordinates">Reduced coordinates</a>
+
+      <a class="button secondary" href="#paper-cross-sections">Cross sections</a>
+    </nav>
+    <section class="section stack" id="potential" aria-labelledby="potential-heading">
+      <div><span class="eyebrow">Figure 1</span><h2 id="potential-heading">A potential and its wavefunction</h2></div>
+      <div class="panel stack">
+        <div class="control-strip">
+          <label class="range">Shared diffuseness <span><i>a</i><sub>v</sub> [fm] <output id="fig-diff-value"></output></span>
+            <input id="fig-diff" type="range" min=".40" max=".95" step=".0001" value=".6718"></label>
+          <button type="button" class="button secondary" id="paper-reset">Reset to paper settings</button>
+        </div>
+        <div class="figure-depth-key"><span>Depth [MeV]</span><div><div id="figure-depth-gradient"></div><div class="figure-depth-ticks"><span>20</span><span>35</span><span>50</span><span>65</span><span>80</span></div></div></div><div id="fig-depths" class="paper-depth-grid" aria-label="Five displayed potential depths"></div>
+      </div>
+      <div class="two-plots">
+        <article class="panel chart-card">
+          <h3>(a) Woods–Saxon potentials</h3>
+          <svg class="plot" id="potential-plot" viewBox="0 0 510 286" role="img" aria-label="Five Woods–Saxon depths at three radii"></svg>
+          <label><input type="checkbox" id="figure-full-depth"> Show down to −80 MeV</label><p class="note" id="paper-predictors"></p>
+        </article>
+        <article class="panel chart-card">
+          <h3>(b) Full-order wavefunctions</h3>
+          <svg class="plot" id="wave-plot" viewBox="0 0 510 286" role="img" aria-label="Regular radial wavefunctions from the displayed potentials"></svg>
+          <p class="note">Colors follow the depths from panel (a). Dashed curves use the two outer radii, 3.76 and 4.24 fm.</p>
+        </article>
+      </div>
+      <article class="panel stack">
+        <h3>(c) Reference wavefunction and reduced basis</h3>
+        <p class="note">Training potentials → full-order snapshots → centered wavefunctions → reduced basis.</p>
+        <details><summary>Change the training grid</summary>
+          <div class="control-strip paper-grid-controls">
+            <label>Depth min [MeV] <input id="fig-vmin" type="number" min="20" max="79" step=".1" value="40"></label>
+            <label>Depth max [MeV] <input id="fig-vmax" type="number" min="21" max="80" step=".1" value="50"></label>
+            <label>Depth count <input id="fig-nv" type="number" min="2" max="7" value="5"></label>
+            <label>Radius min [fm] <input id="fig-rmin" type="number" min="2" max="5.9" step=".01" value="3.8"></label>
+            <label>Radius max [fm] <input id="fig-rmax" type="number" min="2.1" max="6" step=".01" value="4.2"></label>
+            <label>Radius count <input id="fig-nr" type="number" min="2" max="7" value="3"></label>
+          </div>
+          <p class="note">The training grid can contain up to 49 snapshots. The display depths above control panels (a) and (b).</p>
+        </details>
+        <label class="control-strip">Number of reduced modes <select id="fig-modes"></select></label>
+        <p id="paper-training" class="note" aria-live="polite"></p>
+        <svg class="plot" id="basis-plot" viewBox="0 0 660 264" role="img" aria-label="Reference wavefunction and reduced basis functions"></svg>
+        <div class="chart-legend" id="basis-legend"></div>
+        <p class="note">Basis functions are scaled to a common peak for display.</p>
+      </article>
+
+    </section>
+    <section class="section stack" id="coordinates" aria-labelledby="coordinate-heading">
+      <div><span class="eyebrow">Figure 2</span><h2 id="coordinate-heading">How the reduced coordinates vary</h2></div>
+      <div class="coordinate-workspace">
+      <aside class="panel control-strip coordinate-controls" aria-label="Figure 2 controls">
+        <label>Fit <select id="coordinate-model"><option value="4">Paper · 4 modes</option><option value="8">Extended · 8 modes</option></select></label><label for="paper-mode">Coordinate
+          <select id="paper-mode"><option value="0">a₁</option><option value="1">a₂</option><option value="2">a₃</option><option value="3" selected>a₄</option></select>
+        </label>
+        <label class="range" for="coordinate-depth"><span>Depth V<sub>v</sub> <output for="coordinate-depth" id="coordinate-depth-current"></output></span>
+          <input id="coordinate-depth" type="range" min="35" max="55" value="45" step=".5">
+        </label>
+        <label class="range" for="coordinate-radius"><span>Radius R<sub>v</sub> <output for="coordinate-radius" id="coordinate-radius-current"></output></span>
+          <input id="coordinate-radius" type="range" min="0" max="80" value="40" step="1">
+        </label>
+        <label>Least-squares markers per depth <select id="coordinate-markers"><option value="0">Selected only</option><option value="5" selected>5</option><option value="11">11</option><option value="21">21</option></select></label><p id="coordinate-training" class="note"></p>
+      </aside>
+      <div class="stack coordinate-results">
+      <div class="two-plots" id="paper-coordinate-panels">
+        <article class="panel chart-card primary-coordinate">
+          <h3 id="coordinate-heading-main"></h3>
+          <svg class="plot" id="coordinate-plot" viewBox="0 0 510 286" role="img" aria-label="Selected reduced coordinate as a function of Woods–Saxon radius"></svg>
+        </article>
+        <article class="panel chart-card secondary-coordinate" id="coordinate-other-card" hidden>
+          <h3 id="coordinate-heading-other"></h3>
+          <svg class="plot" id="coordinate-other" viewBox="0 0 510 286" role="img" aria-label="Second coordinate from Figure 2"></svg>
+        </article>
+        <article class="panel chart-card primary-error">
+          <h3 id="error-heading-main"></h3>
+          <svg class="plot" id="error-plot" viewBox="0 0 510 286" role="img" aria-label="Selected absolute coordinate errors on a logarithmic scale"></svg>
+        </article>
+        <article class="panel chart-card secondary-error" id="error-other-card" hidden>
+          <h3 id="error-heading-other"></h3>
+          <svg class="plot" id="error-other" viewBox="0 0 510 286" role="img" aria-label="Absolute errors for the second coordinate on a logarithmic scale"></svg>
+        </article>
+      </div>
+      <div class="chart-legend" id="coordinate-depth-legend" aria-label="Depth colors"></div>
+      <div class="chart-legend" id="coordinate-method-legend" aria-label="Predictions and least squares"></div>
+      <p class="note">Shading marks radius extrapolation. Both views use the training diffuseness of 0.6718 fm. The center’s exact LROM error is omitted on the logarithmic scale.</p>
+      <div class="panel table-wrap">
+        <table class="data-table">
+          <caption class="sr-only">Reduced coordinates and errors at the selected depth and radius</caption>
+          <thead><tr id="coordinate-head"></tr></thead>
+          <tbody id="coordinate-values"></tbody>
+        </table>
+      </div>
+      <details class="panel" id="coordinate-extras">
+        <summary>Compare with direct fits to the coordinates</summary>
+        <div class="stack">
+          <label class="control-strip">Baseline <select id="coordinate-baselines">
+            <option value="">None</option><option value="1">Linear</option><option value="2">Quadratic</option><option value="3">Cubic</option><option value="4">Quartic</option>
+          </select></label>
+          <p id="coordinate-baseline-note" class="note"></p>
+          <h3>Median relative radial wavefunction error at paper diffuseness</h3>
+          <p class="note">Errors use all modes in the selected fit and the full radial mesh. Each group excludes exact training points. Bars share a linear scale.</p>
+          <div id="coordinate-metrics" class="paper-metrics"></div>
+        </div>
+      </details>
+      <article class="panel stack">
+        <div><h3>Reduced-coordinate surface</h3><p class="note">Drag to rotate, or use the arrow keys. Select a least-squares point to highlight its depth in both views.</p><p class="note" id="coordinate-model-note"></p></div>
+        <div class="control-strip">
+          <label>Surface <select id="surface-method"><option value="lrom">LROM</option><option value="galerkin">Galerkin</option></select></label><button type="button" class="button secondary" id="surface-reset">Reset view</button>
+          <label><span><input id="surface-training" type="checkbox"> Show radius and depth training bounds only</span></label>
+        </div>
+        <svg class="plot" id="surface-plot" tabindex="0" viewBox="0 0 700 385" role="img" aria-label="Three-dimensional surface of a selected reduced coordinate over potential depth and radius"></svg>
+        <div id="surface-axis-key" class="chart-legend" aria-label="Surface axes with minimum, midpoint and maximum"></div><div class="chart-legend"><span style="color:#8dccf5"><i></i>Radius and depth training bounds</span><span style="color:#edab7c"><i></i>Extrapolation</span><span style="color:#f9efd7"><i class="dot"></i>Least-squares points</span></div>
+      </article>
+      </div>
+      </div>
+    </section>
+    <section class="section stack data-page" id="paper-cross-sections" aria-label="Calibration results">
+    <header class="data-intro">
+      <div>
+        <h2>Elastic angular distributions</h2>
+        <p>Compare neutron elastic-scattering measurements with predictions from the manuscript's three-window calibration. Download the optical draws for any curve in the catalog.</p>
+      </div>
+      <dl class="data-totals" aria-label="Corpus totals">
+        <div><dt>Distributions</dt><dd>220</dd></div>
+        <div><dt>Measured angles</dt><dd>6,340</dd></div>
+        <div><dt>Held-out distributions</dt><dd>40</dd></div>
+      </dl>
+    </header>
+    <section class="data-layout" aria-label="Cross-section explorer">
+      <aside class="panel data-sidebar">
+        <h2>Select curves</h2>
+        <button type="button" id="data-open-map" class="button secondary">Browse isotope–energy map</button>
+        <div class="data-field"><label for="data-isotope">Isotope</label><select id="data-isotope"><option value="">All isotopes</option></select></div>
+        <div class="data-field"><label for="data-split">Calibration split</label><select id="data-split"><option value="">Training and held-out</option><option value="training">Training</option><option value="held-out">Held-out</option></select></div>
+        <div class="data-field"><label for="data-search">Search by energy or EXFOR accession</label><input id="data-search" type="search" placeholder="e.g. 13.9 or 12785002" autocomplete="off"></div>
+        <div class="data-field"><label for="data-record">Available curves <span id="data-result-count"></span></label><select id="data-record"></select></div>
+        <button type="button" id="data-add" class="button">Add to plot</button>
+        <div class="data-selected-heading"><h3>On the plot</h3><button type="button" id="data-clear" class="data-text-button">Clear</button></div>
+        <ul id="data-selected" class="data-selected"></ul>
+        <p id="data-status" class="data-status" role="status"></p>
+        <div class="data-featured">
+          <h3>Figure 4 cases</h3>
+          <ul id="data-featured"></ul>
+          <button type="button" class="data-text-button" id="data-all-featured">Reset to Figure 4 cases</button>
+        </div>
+      </aside>
+      <div class="data-main">
+        <section class="panel data-plot-panel" aria-labelledby="data-plot-heading">
+          <div class="data-plot-header"><div><h2 id="data-plot-heading">Angular distributions</h2><p id="data-plot-subtitle"></p></div>
+            <div class="data-options">
+              <div class="data-field"><label for="data-quantity">Measurements</label><select id="data-quantity"><option value="direct">Compound-subtracted</option><option value="measured">As measured</option></select></div>
+              <div class="data-field"><label for="data-scale">Axis scale</label><select id="data-scale"><option value="log">Logarithmic</option><option value="linear">Linear</option></select></div>
+              <div class="data-field"><label for="data-layout">Curve layout</label><select id="data-layout"><option value="overlay">Overlay at true scale</option><option value="offset">Separate by powers of ten</option></select></div>
+              <div class="data-field"><label for="data-overlay">Model overlay</label><select id="data-overlay"><option value="predictive">Global posterior predictive</option><option value="optical">Optical parameters only</option><option value="none">Measurements only</option></select></div>
+              <div class="data-switches"><label><input type="checkbox" id="data-errors" checked> Error bars</label><label><input type="checkbox" id="data-draws"> Individual optical draws</label><label><input type="checkbox" id="data-kd"> Canonical KD (Figure 4 cases)</label></div>
+              <div class="data-field" id="data-draw-options" hidden><label for="data-draw-index">Draw to display</label><select id="data-draw-index"><option value="all">All five</option><option value="0">Draw 1</option><option value="1">Draw 2</option><option value="2">Draw 3</option><option value="3">Draw 4</option><option value="4">Draw 5</option></select></div>
+            </div>
+          </div>
+          <div class="data-chart-wrap"><svg id="data-chart" viewBox="0 0 760 470" role="img" aria-labelledby="data-svg-title data-svg-desc"></svg></div>
+          <ul id="data-legend" class="data-legend" aria-label="Plot symbols"></ul>
+          <p id="data-plot-note" class="data-plot-note"></p>
+        </section>
+        <section class="panel data-records" aria-labelledby="data-records-heading">
+          <div class="data-plot-header"><div><h2 id="data-records-heading">Records and downloads</h2><p>Trace the curves on the plot back to the curated data and their EXFOR accessions.</p></div><button type="button" id="data-download-measurements" class="button">Download selected measurements</button></div>
+          <p><a class="download-link" href="assets/posterior-parameters.csv" download>Download posterior parameters · CSV</a></p>
+          <p><a class="download-link" data-config-href="releaseDownload" data-config-path="posterior_physical.npz">Download the full weighted posterior · NPZ</a> · <a href="assets/paper-figure4.pdf">Paper Figure 4</a> · <a href="assets/paper-figure5.pdf">Paper Figure 5</a></p>
+          <div id="data-record-details"></div>
+          <details class="data-provenance"><summary>How to read the posterior overlays</summary>
+            <p>The cross-section downloads and optical draws use 512 systematic resamples of the weighted manuscript posterior. The five featured predictive curves use the paper's exported quantiles. Predictive bands show pointwise 68% and 95% intervals, including model discrepancy and per-curve log normalization uncertainty. Normalization for fitted records is conditioned on their observations. For held-out records it is integrated over its prior. The plotted bands omit measurement noise and compound-elastic subtraction uncertainty. The measurement coverage in Paper Figure 5 includes both.</p>
+            <p>Each cross-section file contains optical-only curves before applying log-normalization or discrepancy effects. It has one row per draw and one column per degree from 0° to 180°. Join it to the posterior parameter table by draw ID. The full-order canonical Koning–Delaroche reference is available for the Figure 4 cases.</p>
+            <p>The measured data are shown as curated, before compound-elastic subtraction. The plotted uncertainty in this view is the archived pre-subtraction point error. For the compound-subtracted view, the plotted uncertainty is the curated point error, which includes the 30% compound contribution in quadrature. The likelihood represents that contribution as correlated across the curve.</p>
+            <p>The measurement catalog comes from the paper's curated EXFOR X4-2025-12-31 export. Roles follow the calibration split, which holds out entire EXFOR entries.</p>
+          </details>
+        </section>
+      </div>
+    </section>
+    <dialog id="data-map-dialog" class="panel data-map-dialog" aria-labelledby="data-map-heading">
+      <form method="dialog" class="data-plot-header"><h2 id="data-map-heading">Measured isotopes and energies</h2><button class="button secondary">Close</button></form>
+      <div class="control-strip" role="group" aria-label="Browse measurements by">
+        <button type="button" id="data-energy-view" class="button secondary" aria-pressed="true" aria-controls="data-map">Energy–mass</button>
+        <button type="button" id="data-nuclear-view" class="button secondary" aria-pressed="false" aria-controls="data-nuclear-map">Nuclear chart</button>
+      </div>
+      <p class="note" id="data-map-help">Choose a point to list its measurement records. Beam energy uses a logarithmic scale.</p>
+      <svg id="data-map" viewBox="0 0 700 350" role="group" aria-label="Measurement coverage by mass number and energy"></svg>
+      <svg id="data-nuclear-map" class="nuclide-map" viewBox="0 0 620 365" role="group" aria-label="Measured isotopes by neutron and proton number" hidden></svg>
+      <div id="data-map-matches" class="control-strip" aria-live="polite"></div>
+    </dialog>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+  <script src="assets/nav.js"></script>
+  <script src="assets/plot.js"></script>
+  <script src="assets/paper-coordinates-data.js"></script><script src="assets/figure-studies.js"></script><script src="assets/figure-coordinate-sweep-data.js"></script><script src="assets/calibration-engine.js"></script><script src="assets/figure-one.js"></script>
+  <script src="assets/coordinate-surface.js"></script>
+  <script src="assets/figures.js"></script><script src="assets/data-measurements.js"></script><script src="assets/data-predictions.js"></script><script src="assets/data-corpus-predictions.js"></script><script src="assets/nuclide-data.js"></script><script src="assets/kinematics.js"></script><script src="assets/site-config.js"></script><script src="assets/data-explorer.js"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+

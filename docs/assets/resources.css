@@ -1,0 +1,45 @@
+.resources section { margin-block: 2rem; }
+.resources > section > h2 { margin-block-end: 1rem; }
+.resource-package, .resource-grid, .resource-case-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.2rem;
+}
+.resource-package, .resource-card, .resource-case { padding: clamp(1rem, 3vw, 1.75rem); }
+.resource-package h2, .resource-card h3 { margin-block: 0 .7rem; }
+.resource-package .button { display: inline-block; margin-block: .4rem; }
+.resource-note { font-size: .91rem; line-height: 1.55; }
+.resource-sha { font-family: Consolas, ui-monospace, monospace; overflow-wrap: anywhere; }
+.resource-code pre {
+  margin: .65rem 0;
+  padding: .85rem 1rem;
+  overflow: auto;
+  border-radius: .5rem;
+  color: #e0e9eb;
+  background: #18363f;
+  font-size: .86rem;
+}
+.resource-code code { font-family: Consolas, ui-monospace, monospace; }
+.resource-card { display: flex; flex-direction: column; justify-content: start; }
+.resource-card p { margin-block: 0 .9rem; }
+.resource-card .resource-links { margin-block-start: auto; }
+.resource-links { display: flex; flex-wrap: wrap; gap: .4rem 1rem; font-size: .91rem; }
+.resource-footer { padding-block-end: 1.5rem; }
+.resource-case-controls { grid-template-columns: minmax(9rem, 1fr) minmax(8rem, 1fr) auto; align-items: end; }
+.resource-case-controls label { display: flex; flex-direction: column; gap: .3rem; }
+.resource-case-controls input { font: inherit; min-inline-size: 0; max-inline-size: 100%; }
+.resource-case-controls input[type=number] { padding: .35rem; }
+.resource-case-controls output { font-variant-numeric: tabular-nums; color: var(--accent); }
+.resource-case-controls button { align-self: end; }
+.resource-case fieldset { border: 0; padding: 0; margin: 1rem 0; }
+.resource-case fieldset label { display: inline-flex; align-items: center; gap: .3rem; margin-right: .65rem; }
+.resource-case svg { display: block; width: 100%; height: auto; color: var(--ink); }
+.resource-case svg [stroke="#172f39"], .resource-case svg [stroke="#315663"] { stroke: #9cd7fb; }
+.resource-case svg [stroke="#40636e"], .resource-case svg [stroke="#54737b"] { stroke: #9eacc1; }
+.resource-case .chart-prose { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; }
+.chart-prose strong { display: block; }
+@media (max-width: 720px) {
+  .resource-package, .resource-grid { grid-template-columns: minmax(0, 1fr); }
+  .resource-case-controls { grid-template-columns: 1fr 1fr; }
+  .resource-case .chart-prose { grid-template-columns: 1fr; gap: .05rem; }
+}

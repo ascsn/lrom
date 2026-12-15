@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>examples/elastic_curve.py | LROM Scattering</title>
+<link rel="stylesheet" href="../../workflow.css">
+<link rel="stylesheet" href="../../reference.css">
+<link rel="icon" href="../../../../favicon.svg" type="image/svg+xml"></head>
+<body class="workflow-reference-page"><main class="workflow-reference">
+<nav aria-label="Workflow references"><a href="../../../../workflow.html">How the code works</a> <a href="../../../../index.html">Companion home</a></nav>
+<h1>examples/elastic_curve.py</h1><pre><code>&quot;&quot;&quot;Train a multi-channel LROM and compare one unseen elastic curve.&quot;&quot;&quot;
+import argparse
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+
+from lrom import BasisConfig, MaxVol, ScatteringLROM, ScatteringProblem
+from lrom.diagnostics import pointwise_relative_error, projected_cross_sections
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(&quot;--output&quot;, type=Path, default=Path(&quot;output/elastic_curve.png&quot;))
+    args = parser.parse_args()
+
+    problem = ScatteringProblem(potential=&quot;full_woods_saxon&quot;, l_max=10, mesh_points=600)
+    reference = problem.reference_sample
+    depths = np.linspace(.90, 1.10, 8)
+    radii = np.linspace(.93, 1.07, 8)
+    rows = [dict(reference, Vv=reference[&quot;Vv&quot;] * v, Rv=reference[&quot;Rv&quot;] * r)
+            for v in depths for r in radii]
+    snapshots = problem.generate_training_data(rows)
+    emulator = ScatteringLROM(problem, BasisConfig(size=6), MaxVol(count=4)).train(snapshots)
+
+    held_out = dict(reference, Vv=1.035 * reference[&quot;Vv&quot;], Rv=.974 * reference[&quot;Rv&quot;])
+    validation = problem.generate_training_data([held_out])
+    angles = np.arange(181.)
+    reference_curve = problem.cross_sections_from_data(validation, angles)[0]
+    basis_curve = projected_cross_sections(emulator, validation, angles)[0]
+    learned_curve = emulator.cross_section(held_out, angles)
+    print(f&quot;Median pointwise relative error: &quot;
+          f&quot;{np.median(pointwise_relative_error(learned_curve, reference_curve)):.3g}&quot;)
+
+    figure, ax = plt.subplots(figsize=(7, 4))
+    ax.semilogy(angles, reference_curve, color=&quot;black&quot;, label=&quot;Numerov&quot;)
+    ax.semilogy(angles, basis_curve, &quot;--&quot;, label=&quot;Basis projection&quot;)
+    ax.semilogy(angles, learned_curve, &quot;:&quot;, label=&quot;Learned prediction&quot;)
+    ax.set(xlabel=&quot;Center-of-mass angle [deg]&quot;, ylabel=&quot;Differential cross section [mb/sr]&quot;,
+           xlim=(0, 180), title=&quot;Held-out Woods–Saxon potential&quot;)
+    ax.legend()
+    figure.tight_layout()
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    figure.savefig(args.output, dpi=160)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+</main></body></html>

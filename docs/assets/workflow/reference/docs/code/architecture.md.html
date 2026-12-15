@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From the radial equation to the website | LROM Scattering</title>
+<link rel="stylesheet" href="../../../workflow.css">
+<link rel="stylesheet" href="../../../reference.css">
+<link rel="icon" href="../../../../../favicon.svg" type="image/svg+xml"></head>
+<body class="workflow-reference-page"><main class="workflow-reference">
+<nav aria-label="Workflow references"><a href="../../../../../workflow.html">How the code works</a> <a href="../../../../../index.html">Companion home</a></nav>
+<h1 id="from-the-radial-equation-to-the-website">From the radial equation to the website</h1><p>Use the <a href="../../../../../workflow.html">interactive workflow map</a> to explore the connections,
+example curves, and Python interfaces in one page.</p>
+<h2 id="the-seven-steps">The seven steps</h2><ol>
+<li><strong>Define the problem.</strong> <a href="../../src/lrom/problem.py.html">ScatteringProblem</a> takes
+the target, lab energy, angular momentum cutoff, grid, and named optical
+parameters. <a href="../../src/lrom/physics.py.html">The physics module</a> evaluates the
+potential and sets the kinematics. The neutron channel <code>(ell, spin_factor)</code>
+uses the eigenvalue of <code>l·σ</code> as its second component.</li>
+<li><strong>Solve radial snapshots.</strong> <a href="../../src/lrom/fom.py.html">Numerov</a> solves
+<code>φ″(s) = [ell(ell+1)/s² + V(s/k)/E_cm − 1] φ(s)</code> on the shared grid
+<code>s = kr</code>. The regular solution starts with
+<code>φ(s) ≈ s^(ell+1) / (2ell+1)!!</code>. Incoming and outgoing neutral Riccati–Hankel waves
+determine the complex S matrix. <a href="../../src/lrom/data.py.html">TrainingData</a> retains
+the grid, wavefunctions, potentials, S matrices, and reference sample.</li>
+<li><strong>Build and inspect the basis.</strong> <a href="../../src/lrom/reduced.py.html">ReducedBasis</a>
+takes the SVD of wavefunction differences from a reference. It projects a
+wavefunction using trapezoid-weighted least squares and reconstructs it
+from its coordinates. Projecting a held-out Numerov wavefunction onto this
+fixed basis isolates the error due to representing it with few modes.</li>
+<li><strong>Learn the equations.</strong> MaxVol selects representative evaluation sites
+from potential variation. Each evaluated feature is centered and scaled
+using training quantities. Optional controls such as lab energy undergo
+the same treatment. For projected coordinates <code>a</code> and features <code>p</code>, the
+fitted matrices and vectors satisfy <code>(I + Σ p_j M_j) a ≈ Σ p_j b_j</code>.
+The fitter stacks samples and minimizes the complex residual by least
+squares. OLS is the default. Positive ridge adds a penalty proportional
+to the squared largest singular value of the design.
+To compare with a projected radial operator, call
+<a href="../../src/lrom/reduced.py.html"><code>galerkin_coordinates</code></a> with the same basis,
+the scaled potential sampled on its uniform grid, and the channel&#39;s
+orbital angular momentum. It solves one projected system for the given
+case. The learned LROM remains the path used for emulator training.</li>
+<li><strong>Evaluate unseen samples.</strong> <a href="../../src/lrom/emulator.py.html">ScatteringLROM</a>
+evaluates features and solves the fitted small systems. The scalar
+prediction can reconstruct a wavefunction for inspection. The
+<a href="../../src/lrom/_packed.py.html">packed implementation</a> uses only boundary maps
+when calculating S matrices. <a href="../../src/lrom/observables.py.html">Observable assembly</a>
+combines partial waves into mb/sr at the requested center-of-mass angles.</li>
+<li><strong>Compare with measurements.</strong> The calibration evaluates predictions at
+experimental angles. It owns data selection, residuals, covariance,
+prior, nuisance parameters, and sampling. Saved draws feed predictive
+checks and figures. For long fits, <a href="../../workflows/calibration/README.md.html#preparing-a-large-run">prepare the batched likelihood</a>
+once from the fitted models and reviewed data. The preparation groups
+cases and records, caches angular kernels, and produces a callable that
+can use NumPy or send stacked linear systems to a GPU. The sampler owns
+the prior, restart state, and posterior export.</li>
+<li><strong>Export for the browser.</strong> The site export reads the fitted operators and
+parameter map from Python. The offline runtime evaluates those operators
+in JavaScript. Checks compare browser and Python predictions, including
+local edits and overlapping windows.</li>
+</ol>
+<h2 id="common-changes">Common changes</h2><table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Edit here</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Change the depth or radius</td>
+<td>Start with the potential&#39;s reference sample and override named values at the call site.</td>
+</tr>
+<tr>
+<td>Supply a new interaction</td>
+<td>Pass a <code>PotentialModel</code> to <code>ScatteringProblem</code>, as shown below.</td>
+</tr>
+<tr>
+<td>Change the full-order engine</td>
+<td>Implement the <code>FullOrderSolver</code> contract in your own adapter and pass it through <code>fom=</code>. Start with the <a href="../../examples/swap_solver.py.html">runnable solver swap</a>.</td>
+</tr>
+<tr>
+<td>Change basis size or ridge</td>
+<td>Set <code>BasisConfig(size=...)</code> and <code>MaxVol(count=..., ridge=...)</code> at the fit call.</td>
+</tr>
+<tr>
+<td>Compare reduced equations to basis capacity</td>
+<td>Call <code>projected_cross_sections</code> from <a href="../../src/lrom/diagnostics.py.html">diagnostics.py</a> on independent snapshots.</td>
+</tr>
+<tr>
+<td>Add a cross-section source or likelihood</td>
+<td>Start with <a href="../../workflows/calibration/README.md.html">workflows/calibration</a>.</td>
+</tr>
+<tr>
+<td>Compare a changed model in the browser</td>
+<td>See the <a href="../../workflows/website/README.md.html">website workflow</a> for the live model inputs and parity checks.</td>
+</tr>
+</tbody></table>
+<h2 id="change-the-interaction">Change the interaction</h2><p>To vary an existing Woods–Saxon potential, start with the problem&#39;s reference
+sample. <code>Vv</code> is an absolute depth in MeV, and <code>Rv</code> and <code>av</code> are absolute
+lengths in fm. <code>A</code> and <code>Z</code> identify the target and <code>E</code> is the neutron lab
+energy in MeV.</p>
+<pre><code class="language-python">from lrom import ScatteringProblem
+
+problem = ScatteringProblem(potential=&quot;real_woods_saxon&quot;)
+sample = dict(problem.reference_sample, Vv=45.0, Rv=4.1)
+</code></pre>
+<p>To supply a different interaction, define a parameter order, an evaluator,
+and a reference function. This spin-independent Gaussian well broadcasts
+over radii and channel factors, so it works with packed prediction.</p>
+<pre><code class="language-python">import numpy as np
+from lrom import ScatteringProblem
+from lrom.physics import PotentialModel
+
+def gaussian_well(radius_fm, omega, spin_factor):
+    depth_mev, width_fm = omega
+    radius = np.broadcast_arrays(radius_fm, spin_factor)[0]
+    return -depth_mev * np.exp(-(radius / width_fm)**2)
+
+def reference_parameters(target_a):
+    return np.array([45.0, 3.5])
+
+interaction = PotentialModel(
+    &quot;gaussian_well&quot;, (&quot;depth_mev&quot;, &quot;width_fm&quot;), gaussian_well, reference_parameters
+)
+problem = ScatteringProblem(potential=interaction)
+</code></pre>
+<p>The optional <code>global_parameter_map(A, Z, E)</code> supplies defaults that depend
+on isotope and energy. Its array and the reference array use the evaluator&#39;s
+parameter order.</p>
+<h2 id="locate-the-numerical-code">Locate the numerical code</h2><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>problem.py</code> / <code>fom.py</code></td>
+<td>Problem definition and full-order radial solve, including matching</td>
+</tr>
+<tr>
+<td><code>src/lrom/data.py</code></td>
+<td>In-memory and saved training snapshots</td>
+</tr>
+<tr>
+<td><code>reduced.py</code> / <code>emulator.py</code></td>
+<td>Basis, predictor selection, reduced equation fit, and public prediction interface</td>
+</tr>
+<tr>
+<td><code>_packed.py</code></td>
+<td>Internal batched evaluation of fitted operators</td>
+</tr>
+<tr>
+<td><code>workflows/calibration/data.py</code></td>
+<td>Experimental data import, validation, and partitioning</td>
+</tr>
+</tbody></table>
+<h2 id="replace-the-reference-solver">Replace the reference solver</h2><p>A solver accepts the common problem, one sample, and a partial-wave channel.
+It returns a complex radial array on the exact <code>problem.system(sample).s_mesh</code>
+and the associated complex S matrix. A new adapter should preserve the
+regular-origin shooting normalization, the phase, the incoming/outgoing
+matching convention <code>φ ∝ H⁻ + S H⁺</code>, and the reduced radial variable. The adapter converts
+an external solver&#39;s native grid and wavefunction convention as needed.
+An API that supplies only S matrices can benchmark observables. Training
+also needs the radial wavefunctions.</p>
+<pre><code class="language-python">training = problem.generate_training_data(samples, fom=my_solver)
+reference_curve = problem.cross_section(held_out, angles, fom=my_solver)
+</code></pre>
+<p>Before refitting, compare one radial solution, its matched S matrix, and a
+complete elastic curve on a shared problem. The core suite exercises the same
+substitution path for snapshots and observables.</p>
+<p>Run <code>python examples/swap_solver.py</code> for a complete example using SciPy&#39;s
+adaptive Runge–Kutta solver for both training and the held-out reference.
+Numerov and Runge–Kutta use the same scattering problem and matching routine.
+For kinematics, <code>target_binding_energy=None</code> selects A·u masses. Supply a
+scalar binding energy for a specific target or a mapping keyed by <code>(A, Z)</code>
+when one problem covers several targets.</p>
+<h2 id="compatibility-boundaries">Compatibility boundaries</h2><p>The release KD potential uses the full <code>l·σ</code> spin–orbit term. The old
+three-window ridge checkpoint loader requests its historical half-strength
+convention explicitly. Frozen calibration and figure artifacts retain the
+numerical conventions recorded by their pinned workflows. A caller loading
+historical model pickles needs their originating convention.</p>
+
+</main></body></html>

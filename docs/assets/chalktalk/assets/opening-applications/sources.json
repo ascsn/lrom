@@ -1,0 +1,23 @@
+{
+  "dft": [
+    {"authors":"Bonilla et al.","year":2022,"shortTitle":"Training and Projecting","title":"Training and Projecting: A Reduced Basis Method Emulator for Many-Body Physics","journal":"Phys. Rev. C 106, 054322","url":"https://doi.org/10.1103/PhysRevC.106.054322","preprint":"https://arxiv.org/abs/2203.05284"},
+    {"authors":"Giuliani et al.","year":2023,"shortTitle":"Bayes goes fast","title":"Bayes goes fast: Uncertainty quantification for a covariant energy density functional emulated by the reduced basis method","journal":"Front. Phys. 10, 1054524","url":"https://www.frontiersin.org/journals/physics/articles/10.3389/fphy.2022.1054524/full"}
+  ],
+  "scattering": [{"authors":"Odell et al.","year":2024,"shortTitle":"ROSE","title":"ROSE: A reduced-order scattering emulator for optical models","journal":"Phys. Rev. C 109, 044612","url":"https://doi.org/10.1103/PhysRevC.109.044612","preprint":"https://arxiv.org/abs/2312.12426"}],
+  "tov": [{"authors":"Reed et al.","year":2024,"shortTitle":"Emulators for the TOV equations","title":"Toward Accelerated Nuclear-physics Parameter Estimation from Binary Neutron Star Mergers: Emulators for the Tolman–Oppenheimer–Volkoff Equations","journal":"Astrophys. J. 974, 285","url":"https://arxiv.org/abs/2405.20558","doi":"10.3847/1538-4357/ad737c"}],
+  "gamow": [{"authors":"Cheng et al.","year":2025,"shortTitle":"Few-body bound-state emulation","title":"Reduced-basis method for few-body bound-state emulation","journal":"Phys. Rev. C 111, 064315","url":"https://journals.aps.org/prc/abstract/10.1103/4ccs-66c6","preprint":"https://arxiv.org/abs/2411.15492"}],
+  "strength": [{"authors":"Jin et al.","year":2025,"shortTitle":"Surrogate models for linear response","title":"Surrogate models for linear response","journal":"Phys. Rev. Research 7, 043347","url":"https://journals.aps.org/prresearch/abstract/10.1103/vvxs-3mnk","preprint":"https://arxiv.org/abs/2510.13989"}],
+  "experimental": [{"authors":"ASCSN","shortTitle":"Efficient Emulation of SECAR Beam","title":"Efficient Emulation of SECAR Beam","url":"https://dr.ascsn.net/blackbox_galerkin/SECAR.html","type":"book chapter"}],
+  "book": [{"authors":"ASCSN","shortTitle":"Dimensionality Reduction in Nuclear Physics","title":"Introduction to Dimensionality Reduction in Nuclear Physics","url":"https://dr.ascsn.net/landing.html","type":"online Jupyter book"}],
+  "speedSummary": {
+    "display":"10² – 10⁷⁺",
+    "label":"Speed-ups",
+    "scope":"Across application-specific benchmarks, not a universal multiplier or a benchmark of this HTML preview",
+    "support":[
+      {"source":"https://arxiv.org/abs/2203.05284","reported":"More than 150x in the examples described in its abstract"},
+      {"source":"https://www.frontiersin.org/journals/physics/articles/10.3389/fphy.2022.1054524/full","reported":"Approximately 3300x in the abstract"},
+      {"source":"https://arxiv.org/abs/2510.13989","reported":"Six to seven orders of magnitude in the abstract"}
+    ],
+    "note":"References support the two-to-seven-order span; the display is an aggregate summary, not an exact upper bound or a claim that every listed application attains the full range. Offline preparation/training and hardware assumptions differ by work."
+  }
+}

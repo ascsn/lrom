@@ -1,0 +1,114 @@
+/* chalktalk-theme: navy
+   about: navy stage of the collaborator's brief §5 (pybmc dark-deck palette), Avenir Next, 44/32/28/24 px
+   derived-from: night (overrides: --ct-bg, --ct-letterbox, --ct-ink, --ct-muted, --ct-faint, --ct-grid, --ct-accent, --ct-accent2, --ct-decor, --ct-cat1, --ct-cat2, --ct-cat3, --ct-cat4, --ct-cat5, --ct-cat6, --ct-cat7, --ct-cat8, --ct-pos, --ct-neg, --ct-map-lo, --ct-map-mid, --ct-map-hi, --ct-size-display, --ct-size-title, --ct-size-body, --ct-size-label, --ct-size-small, --ct-size-caption, --ct-weight-title, --ct-weight-body, --ct-title-line-height, --ct-margin-x, --ct-title-top, --ct-caption-bottom, --ct-axis-offset, --ct-dur-fade, --ct-dur-draw, --ct-point, --ct-point-r, --ct-band-opacity, --ct-axis, --ct-object, --ct-stroke-axis, --ct-stroke-curve, --ct-stroke-bar, --ct-stroke-thin, --ct-stroke-ring, --ct-pv-bg, --ct-pv-fg, --ct-pv-accent)
+   created: 2026-10-07 by chalktalk theme new
+   updated: 2026-10-07 by chalktalk theme set */
+:root[data-theme="navy"] {
+/* <ct-tokens> one token per line; edited by chalktalk tools */
+  --ct-bg: #070A14;
+  --ct-letterbox: #04060C;
+  --ct-ink: #EEF1F7;
+  --ct-muted: #A9B2C6;
+  --ct-faint: #7C87A3;
+  --ct-grid: #2B3554;
+  --ct-accent: #14A3C7;
+  --ct-accent2: var(--ct-ink);
+  --ct-decor: var(--ct-faint);
+  --ct-cat1: #F2B33D;
+  --ct-cat2: #14A3C7;
+  --ct-cat3: #FF8A3D;
+  --ct-cat4: #4C7DFF;
+  --ct-cat5: #8C97B8;
+  --ct-cat6: #A7B0D6;
+  --ct-cat7: #B79CFF;
+  --ct-ack-secar: #82CEC6;
+  --ct-logo-surface: #374361;
+  --ct-cat8: #5C6B94;
+  --ct-pos: #7FD18B;
+  --ct-neg: #FF6B6B;
+  --ct-map-lo: #4C7DFF;
+  --ct-map-mid: #2B3554;
+  --ct-map-hi: #FF8A3D;
+  --ct-font: "Avenir Next", "Avenir", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --ct-font-math: "STIX Two Math", "Cambria Math", "Latin Modern Math", "STIX Two Text", serif;
+  --ct-font-mono: "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --ct-size-display: 72px;
+  --ct-size-title: 44px;
+  --ct-size-subtitle: 32px;
+  --ct-size-body: 32px;
+  --ct-size-label: 28px;
+  --ct-size-small: 24px;
+  --ct-size-caption: 32px;
+  --ct-size-math: 34px;
+  --ct-size-footer: 24px;
+  --ct-weight-title: 600;
+  --ct-weight-body: 500;
+  --ct-title-line-height: 1.27;
+  --ct-line-height: 1.25;
+  --ct-text-floor: 24px;
+  --ct-footer-floor: 24px;
+  --ct-margin-x: 56px;
+  --ct-title-top: 52px;
+  --ct-subtitle-top: 120px;
+  --ct-content-top: 140px;
+  --ct-content-bottom: 120px;
+  --ct-gutter: 64px;
+  --ct-gap-para: 36px;
+  --ct-caption-bottom: 42px;
+  --ct-axis-offset: 14px;
+  --ct-tick-len: 10px;
+  --ct-tick-gap: 8px;
+  --ct-axis-title-gap: 14px;
+  --ct-ease: cubicInOut;
+  --ct-motion-scale: 1;
+  --ct-dur-fade: 0.3s;
+  --ct-dur-draw: 0.8s;
+  --ct-dur-data: 1.2s;
+  --ct-point: #EEF1F7;
+  --ct-point-r: 5px;
+  --ct-bar: var(--ct-ink);
+  --ct-curve: var(--ct-accent);
+  --ct-draw: var(--ct-accent);
+  --ct-draw-opacity: 0.12;
+  --ct-band: var(--ct-accent);
+  --ct-band-opacity: 0.16;
+  --ct-ref: var(--ct-faint);
+  --ct-axis: var(--ct-faint);
+  --ct-ring: var(--ct-accent2);
+  --ct-leader: var(--ct-accent2);
+  --ct-highlight: var(--ct-accent2);
+  --ct-object: #1B2440;
+  --ct-object-2: var(--ct-faint);
+  --ct-stroke-axis: 1.5px;
+  --ct-stroke-curve: 3px;
+  --ct-stroke-bar: 1.5px;
+  --ct-stroke-draw: 1.25px;
+  --ct-stroke-thin: 1.5px;
+  --ct-stroke-ring: 2px;
+  --ct-dash: 10 8;
+  --ct-dim-opacity: 0.35;
+  --ct-pv-bg: #070A14;
+  --ct-pv-fg: #EEF1F7;
+  --ct-pv-accent: #14A3C7;
+/* </ct-tokens> */
+}
+/* free CSS below (fonts the presenter adds, theme-specific rules); never touched by tools */
+:root[data-theme="navy"] .ct-backdrop { display: block;
+  background: radial-gradient(farthest-corner at 50% 45%, #141D32 0%, #131B2F 20%, #0F1627 40%,
+    #0C111F 60%, #080C17 80%, #070A14 100%); }
+
+/* Reserve the corner for the numbered slide badge. */
+:root[data-theme="navy"] .ct-caption { right: 150px; box-sizing: border-box; }
+
+/* Consistent scientific symbols and filled arrowheads. */
+:root[data-theme="navy"] [data-ct-part="phi"] { color:var(--ct-cat1); }
+:root[data-theme="navy"] [data-ct-part="alpha"] { color:var(--ct-cat2); }
+
+:root[data-theme="navy"] [data-ct-part="central"] {color:var(--ct-cat6)}
+:root[data-theme="navy"] [data-ct-part="basis1"] {color:var(--ct-cat2)}
+:root[data-theme="navy"] [data-ct-part="basis2"] {color:var(--ct-cat3)}
+
+:root[data-theme="navy"] [data-ct-part="problematic"] { color:var(--ct-neg); }
+
+/* Playback status: steady glow only while the current step is playing. */
+:root[data-ct-animating] .ct-slide-number { box-shadow: 0 0 12px 4px var(--ct-cat1), 0 0 28px 8px var(--ct-cat1); border-color: var(--ct-cat1) !important; }

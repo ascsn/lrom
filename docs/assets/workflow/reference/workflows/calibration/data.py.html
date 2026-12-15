@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workflows/calibration/data.py | LROM Scattering</title>
+<link rel="stylesheet" href="../../../workflow.css">
+<link rel="stylesheet" href="../../../reference.css">
+<link rel="icon" href="../../../../../favicon.svg" type="image/svg+xml"></head>
+<body class="workflow-reference-page"><main class="workflow-reference">
+<nav aria-label="Workflow references"><a href="../../../../../workflow.html">How the code works</a> <a href="../../../../../index.html">Companion home</a></nav>
+<h1>workflows/calibration/data.py</h1><pre><code>&quot;&quot;&quot;Prepared cross-section tables and EXFOR source retrieval.&quot;&quot;&quot;
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import re
+from urllib.request import urlopen
+
+import numpy as np
+import pandas as pd
+
+from lrom.curated_data import read_neutron_elastic_directory, strict_lrom_selection
+
+DATA_FIELDS = (&quot;record_id&quot;, &quot;A&quot;, &quot;Z&quot;, &quot;energy_MeV&quot;, &quot;angle_cm_deg&quot;,
+               &quot;observed&quot;, &quot;pre_compound_error_mb_sr&quot;, &quot;compound_elastic_mb_sr&quot;)
+
+
+def read_points(file):
+    &quot;&quot;&quot;Read a long-format local CSV and check the model-input units contract.&quot;&quot;&quot;
+    frame = pd.read_csv(file, dtype={&quot;exfor_entry&quot;: str, &quot;record_id&quot;: str})
+    if &quot;observable&quot; in frame:
+        frame = frame.loc[frame[&quot;observable&quot;].eq(&quot;elastic&quot;)]
+    return validate_points(frame.reset_index(drop=True))
+
+
+def validate_points(frame):
+    missing = set(DATA_FIELDS) - set(frame.columns)
+    if missing:
+        raise ValueError(f&quot;Point table is missing columns: {sorted(missing)}&quot;)
+    if frame.empty or frame[&quot;record_id&quot;].isna().any() or frame[&quot;record_id&quot;].eq(&quot;&quot;).any():
+        raise ValueError(&quot;The point table must contain records with nonempty IDs&quot;)
+    checked = frame.copy()
+    fields = list(DATA_FIELDS[1:])
+    checked[fields] = checked[fields].apply(pd.to_numeric, errors=&quot;raise&quot;)
+    if not np.isfinite(checked[fields].to_numpy(dtype=float)).all():
+        raise ValueError(&quot;Cross-section inputs must be finite&quot;)
+    if ((checked[[&quot;A&quot;, &quot;Z&quot;]] % 1 != 0).any(axis=None)
+            or not (checked[&quot;A&quot;] &gt;= checked[&quot;Z&quot;]).all() or not (checked[&quot;Z&quot;] &gt; 0).all()):
+        raise ValueError(&quot;Use integer nucleon and proton numbers (A ≥ Z &gt; 0)&quot;)
+    if not checked.angle_cm_deg.between(0, 180).all():
+        raise ValueError(&quot;Angles must be center-of-mass degrees from 0 through 180&quot;)
+    if (checked[[&quot;energy_MeV&quot;, &quot;observed&quot;, &quot;pre_compound_error_mb_sr&quot;]] &lt;= 0).any(axis=None):
+        raise ValueError(&quot;Energy, direct elastic cross sections and pre-compound errors must be positive&quot;)
+    grouping = [&quot;A&quot;, &quot;Z&quot;, &quot;energy_MeV&quot;] + [c for c in (&quot;exfor_entry&quot;, &quot;role&quot;) if c in checked]
+    if (checked.groupby(&quot;record_id&quot;)[grouping].nunique(dropna=False) &gt; 1).any(axis=None):
+        raise ValueError(&quot;Each angular distribution must have one isotope, beam energy, entry and role&quot;)
+    if &quot;measured_mb_sr&quot; in checked:
+        measured = pd.to_numeric(checked[&quot;measured_mb_sr&quot;], errors=&quot;raise&quot;)
+        if not np.allclose(measured - checked.compound_elastic_mb_sr, checked.observed,
+                           rtol=1e-7, atol=1e-8):
+            raise ValueError(&quot;Measured minus compound elastic must equal the direct cross section&quot;)
+    return checked
+
+
+def prepare_curated(directory, *, holdout_entries=()):
+    &quot;&quot;&quot;Select reviewed JSON points on the published energy and angular cuts.&quot;&quot;&quot;
+    points, records = read_neutron_elastic_directory(directory, corpus=&quot;exfor&quot;)
+    if records[&quot;record_id&quot;].duplicated().any():
+        raise ValueError(&quot;Duplicate record IDs in source files&quot;)
+    selected = strict_lrom_selection(points)
+    selected = selected.rename(columns={&quot;cross_section_mb_sr&quot;: &quot;observed&quot;,
+                                        &quot;point_error_mb_sr&quot;: &quot;sigma&quot;})
+    if holdout_entries:
+        selected = split_by_entry(selected, holdout_entries)
+    return validate_points(selected), records
+
+
+def split_by_entry(points, held_out):
+    &quot;&quot;&quot;Assign whole EXFOR entries to holdout, without a record-level split.&quot;&quot;&quot;
+    if &quot;exfor_entry&quot; not in points:
+        raise ValueError(&quot;EXFOR entry column is required for an entry-level split&quot;)
+    entries = points[&quot;exfor_entry&quot;].astype(&quot;string&quot;)
+    if entries.isna().any() or not entries.str.fullmatch(r&quot;[A-Za-z0-9]{5}&quot;).all():
+        raise ValueError(&quot;Every split input needs a five-character EXFOR entry&quot;)
+    held_out = set(map(str, held_out))
+    if not held_out or not held_out &lt; set(entries):
+        raise ValueError(&quot;Holdout entries must be a nonempty proper subset of entries in the table&quot;)
+    return points.assign(role=np.where(entries.isin(held_out), &quot;held-out&quot;, &quot;training&quot;))
+
+
+def fetch_exfor(entry, output):
+    &quot;&quot;&quot;Preserve one IAEA EXFOR entry JSON before human curation.&quot;&quot;&quot;
+    entry = str(entry).upper()
+    if not re.fullmatch(r&quot;[A-Z0-9]{5}&quot;, entry):
+        raise ValueError(&quot;Pass a five-character EXFOR entry accession such as 13685&quot;)
+    url = f&quot;https://raw.githubusercontent.com/IAEA-NDS/exfor_json/main/json/{entry[:3]}/{entry}.json&quot;
+    destination = Path(output)
+    # Exclusive creation keeps an earlier archived download intact.
+    with urlopen(url, timeout=30) as response:
+        document = response.read()
+    content = json.loads(document)
+    if (not isinstance(content, dict) or content.get(&quot;entry&quot;) != entry
+            or &quot;data_tables&quot; not in content):
+        raise ValueError(&quot;Expected an EXFOR entry JSON document with data_tables&quot;)
+    with destination.open(&quot;xb&quot;) as file:
+        file.write(document)
+    return destination
+</code></pre>
+</main></body></html>

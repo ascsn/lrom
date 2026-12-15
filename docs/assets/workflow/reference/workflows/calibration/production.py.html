@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workflows/calibration/production.py | LROM Scattering</title>
+<link rel="stylesheet" href="../../../workflow.css">
+<link rel="stylesheet" href="../../../reference.css">
+<link rel="icon" href="../../../../../favicon.svg" type="image/svg+xml"></head>
+<body class="workflow-reference-page"><main class="workflow-reference">
+<nav aria-label="Workflow references"><a href="../../../../../workflow.html">How the code works</a> <a href="../../../../../index.html">Companion home</a></nav>
+<h1>workflows/calibration/production.py</h1><pre><code>&quot;&quot;&quot;Run and resume a prepared likelihood with pocoMC.&quot;&quot;&quot;
+from __future__ import annotations
+
+from contextlib import contextmanager
+from importlib.metadata import version
+import json
+import os
+from operator import index
+from pathlib import Path
+from platform import python_version
+from tempfile import NamedTemporaryFile
+from threading import Lock
+from time import monotonic
+
+import numpy as np
+
+from .sampler import write_posterior
+
+
+_SAMPLER_LOCK = Lock()
+_LIVE_BINDINGS = frozenset({
+    &quot;pbar&quot;, &quot;pool&quot;, &quot;distribute&quot;, &quot;prior&quot;, &quot;log_likelihood&quot;, &quot;log_prior&quot;, &quot;sample_prior&quot;,
+    &quot;output_dir&quot;, &quot;output_label&quot;,
+})
+
+
+class _PauseRun(Exception):
+    pass
+
+
+@contextmanager
+def _run_directory_lock(path):
+    &quot;&quot;&quot;Keep two writers from updating the same checkpoint directory.&quot;&quot;&quot;
+    with path.open(&quot;a+b&quot;) as file:
+        if os.name == &quot;nt&quot;:
+            import msvcrt
+            file.seek(0)
+            msvcrt.locking(file.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            from fcntl import flock, LOCK_EX, LOCK_NB
+            flock(file, LOCK_EX | LOCK_NB)
+        # Closing the handle releases the lock even on an exception.
+        yield
+
+
+def _save_state(path, sampler, dill, torch):
+    payload = dict(fields={name: value for name, value in vars(sampler).items()
+                           if name not in _LIVE_BINDINGS},
+                   numpy_rng=np.random.get_state(), torch_rng=torch.get_rng_state())
+    with NamedTemporaryFile(dir=path.parent, suffix=&quot;.state.tmp&quot;, delete=False) as file:
+        temporary = Path(file.name)
+        try:
+            dill.dump(payload, file)
+            file.flush()
+            os.fsync(file.fileno())
+            file.close()
+            os.replace(temporary, path)
+        finally:
+            file.close()
+            temporary.unlink(missing_ok=True)
+
+
+def run_prepared_pocomc(prepared, prior, directory, *, run_identity, seed, total,
+                        resume=False, seconds=None, max_stages=None, checkpoint_every=1, **options):
+    &quot;&quot;&quot;Sample a prepared likelihood and checkpoint at complete SMC stages.
+
+    Use a new directory to start and resume=True for a trusted checkpoint.
+    run_identity is a JSON mapping identifying the model files, parameter
+    mapping, prior and error settings. A resume must supply the same inputs.
+    total is the pocoMC target, while seconds and max_stages limit one session
+    at stage boundaries. A paused run returns status and keeps its checkpoint.
+    checkpoint_every is the number of stages between periodic writes.
+    &quot;&quot;&quot;
+    import dill
+    import torch
+    from pocomc import Sampler
+
+    if version(&quot;pocomc&quot;) != &quot;1.2.6&quot;:
+        raise RuntimeError(&quot;Checkpointed calibration currently requires pocoMC 1.2.6&quot;)
+    total = index(total)
+    checkpoint_every = index(checkpoint_every)
+    if max_stages is not None:
+        max_stages = index(max_stages)
+    if (total &lt; 1 or checkpoint_every &lt; 1
+            or (seconds is not None and (not np.isfinite(seconds) or seconds &lt;= 0))
+            or (max_stages is not None and max_stages &lt; 1)):
+        raise ValueError(&quot;The target and any session limits must be positive&quot;)
+    if not isinstance(run_identity, dict) or not run_identity:
+        raise ValueError(&quot;Supply run_identity with model and statistical input identifiers&quot;)
+    managed = {&quot;pool&quot;, &quot;output_dir&quot;, &quot;output_label&quot;, &quot;vectorize&quot;, &quot;random_state&quot;,
+               &quot;likelihood_args&quot;, &quot;likelihood_kwargs&quot;, &quot;blobs_dtype&quot;}.intersection(options)
+    if managed:
+        raise ValueError(f&quot;The checkpointed runner manages {sorted(managed)}&quot;)
+    runtime = prepared.runtime
+    manifest = json.dumps(
+        dict(format=1, python=python_version(), pocomc=version(&quot;pocomc&quot;), numpy=np.__version__,
+             scipy=version(&quot;scipy&quot;), torch=torch.__version__,
+             jax=version(&quot;jax&quot;) if runtime.accelerated else None,
+             platform=runtime.name, device=runtime.device, precision=runtime.precision,
+             points_sha256=prepared.points_digest, compound_fraction=prepared.compound_fraction,
+             draw_batch_size=prepared.draw_batch_size, model_batch_size=prepared.model_batch_size,
+             parameters=prior.dim, seed=seed, options=options, run_identity=run_identity),
+        sort_keys=True, indent=2, allow_nan=False,
+    ) + &quot;\n&quot;
+    directory = Path(directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    metadata = directory / &quot;run_settings.json&quot;
+    checkpoint = directory / &quot;latest.state&quot;
+    posterior = directory / &quot;posterior.npz&quot;
+    deadline = None if seconds is None else monotonic() + seconds
+    first_stage = None
+
+    class CheckpointSampler(Sampler):
+        def load_state(self, path):
+            with Path(path).open(&quot;rb&quot;) as stream:
+                payload = dill.load(stream)
+            particles = payload[&quot;fields&quot;][&quot;current_particles&quot;]
+            probes = particles[&quot;x&quot;][:4]
+            np.testing.assert_allclose(prepared(probes), particles[&quot;logl&quot;][:4],
+                                       atol=1e-7, rtol=1e-8, err_msg=&quot;Restart likelihood changed&quot;)
+            np.testing.assert_allclose(prior.logpdf(probes), particles[&quot;logp&quot;][:4],
+                                       atol=1e-7, rtol=1e-8, err_msg=&quot;Restart prior changed&quot;)
+            self.__dict__.update(payload[&quot;fields&quot;])
+            np.random.set_state(payload[&quot;numpy_rng&quot;])
+            torch.set_rng_state(payload[&quot;torch_rng&quot;])
+
+        def _not_termination(self, particles):
+            nonlocal first_stage
+            if first_stage is None:
+                first_stage = self.t
+            if particles[&quot;beta&quot;] == 1 and not super()._not_termination(particles):
+                return False
+            elapsed = self.t - first_stage
+            pause = ((deadline is not None and monotonic() &gt;= deadline)
+                     or (max_stages is not None and elapsed &gt;= max_stages))
+            if pause or elapsed % checkpoint_every == 0:
+                _save_state(checkpoint, self, dill, torch)
+            if pause:
+                raise _PauseRun
+            return True
+
+    with _SAMPLER_LOCK, _run_directory_lock(directory / &quot;.run.lock&quot;):
+        if resume:
+            if not checkpoint.is_file() or not metadata.is_file():
+                raise FileNotFoundError(&quot;Resuming requires latest.state and run_settings.json&quot;)
+            if metadata.read_text(encoding=&quot;utf-8&quot;) != manifest:
+                raise ValueError(&quot;Run inputs or sampler settings differ from the saved manifest&quot;)
+        else:
+            if metadata.exists() or checkpoint.exists() or posterior.exists():
+                raise FileExistsError(&quot;Use a new run directory or explicitly resume this run&quot;)
+            # Publish the immutable manifest before the first usable checkpoint.
+            temporary = metadata.with_suffix(&quot;.tmp&quot;)
+            temporary.write_text(manifest, encoding=&quot;utf-8&quot;)
+            temporary.replace(metadata)
+
+        numpy_before = np.random.get_state()
+        torch_before = torch.get_rng_state()
+        try:
+            sampler = CheckpointSampler(prior, prepared, random_state=seed, vectorize=True,
+                                        output_dir=str(directory), **options)
+            paused = False
+            try:
+                sampler.run(n_total=total, n_evidence=0, progress=False,
+                            resume_state_path=checkpoint if resume else None)
+            except _PauseRun:
+                paused = True
+                sampler.pbar.close()
+            if not paused:
+                _save_state(checkpoint, sampler, dill, torch)
+                write_posterior(posterior, *sampler.posterior(trim_importance_weights=False))
+            return dict(paused=paused, beta=float(sampler.current_particles[&quot;beta&quot;]),
+                        calls=int(sampler.calls), iteration=int(sampler.t),
+                        checkpoint=checkpoint, posterior=None if paused else posterior)
+        finally:
+            np.random.set_state(numpy_before)
+            torch.set_rng_state(torch_before)
+</code></pre>
+</main></body></html>

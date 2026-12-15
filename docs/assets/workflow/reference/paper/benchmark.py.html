@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>paper/benchmark.py | LROM Scattering</title>
+<link rel="stylesheet" href="../../workflow.css">
+<link rel="stylesheet" href="../../reference.css">
+<link rel="icon" href="../../../../favicon.svg" type="image/svg+xml"></head>
+<body class="workflow-reference-page"><main class="workflow-reference">
+<nav aria-label="Workflow references"><a href="../../../../workflow.html">How the code works</a> <a href="../../../../index.html">Companion home</a></nav>
+<h1>paper/benchmark.py</h1><pre><code>&quot;&quot;&quot;Render the paper's accuracy–cost panel from the locked benchmark inputs.&quot;&quot;&quot;
+import json
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+from matplotlib import patheffects
+from matplotlib.lines import Line2D
+from matplotlib.ticker import FixedLocator, NullFormatter, ScalarFormatter
+import numpy as np
+
+
+ASSETS = Path(__file__).resolve().parent / &quot;assets&quot;
+
+
+def _projections(filename):
+    metrics = json.loads((ASSETS / filename).read_text(encoding=&quot;utf-8&quot;))
+    return {key: row[&quot;ls_projection_median&quot;] for key, row in metrics.items()}
+
+
+def render_accuracy_cost(output):
+    &quot;&quot;&quot;Use the measured timing arrays and both archived basis-projection floors.&quot;&quot;&quot;
+    output = Path(output)
+    output.mkdir(parents=True, exist_ok=True)
+    stem = &quot;ca40_accuracy_cost&quot;
+    with (np.load(ASSETS / f&quot;{stem}_metrics.npz&quot;, allow_pickle=False) as lrom,
+          np.load(ASSETS / f&quot;{stem}_rose_l10_metrics.npz&quot;, allow_pickle=False) as rose,
+          plt.style.context(&quot;default&quot;),
+          plt.rc_context({&quot;font.size&quot;: 10, &quot;axes.labelsize&quot;: 11, &quot;pdf.fonttype&quot;: 42})):
+        return _render(output, lrom, rose)
+
+
+def _render(output, lrom, rose):
+    lrom_projection = _projections(&quot;figure3-ls-projection.json&quot;)
+    rose_projection = _projections(&quot;figure3-rose-ls-projection.json&quot;)
+    fig, (ax, ref) = plt.subplots(
+        2, 1, figsize=(3.55, 5.55), layout=&quot;constrained&quot;,
+        gridspec_kw={&quot;height_ratios&quot;: (4.8, 1.3)},
+    )
+    configurations = [(4, 8), (6, 12), (8, 16)]
+    markers = (&quot;o&quot;, &quot;^&quot;, &quot;D&quot;)
+    blues = plt.cm.Blues(np.linspace(.48, .88, 4))
+    reds = plt.cm.OrRd(np.linspace(.48, .85, 4))
+    lowest_error = np.inf
+    for (nphi, k), marker, blue, red in zip(configurations, markers, blues, reds):
+        tag = f&quot;{nphi}_{k}&quot;
+        lowest_error = min(lowest_error, lrom[f&quot;lrom_error_{tag}&quot;].min(), rose[f&quot;rose_error_{tag}&quot;].min(),
+                           lrom_projection[tag], rose_projection[tag])
+        ax.scatter(1e3 * lrom[f&quot;lrom_seconds_{tag}&quot;], lrom[f&quot;lrom_error_{tag}&quot;],
+                   s=13, marker=marker, c=[blue], alpha=.62, linewidths=0)
+        ax.scatter(1e3 * rose[f&quot;rose_seconds_{tag}&quot;], rose[f&quot;rose_error_{tag}&quot;],
+                   s=16, marker=marker, facecolors=&quot;none&quot;, edgecolors=[red], alpha=.68, linewidths=.7)
+        for median, color, left, right, column in (
+            (lrom_projection[tag], &quot;#2764a6&quot;, 0, 1/3, .35),
+            (rose_projection[tag], &quot;#aa472c&quot;, 2/3, 1, .705),
+        ):
+            ax.axhline(median, xmin=left, xmax=right, color=color, ls=(0, (3, 3)), lw=.75, zorder=1)
+            ax.annotate(f&quot;({nphi})&quot;, (column, median), xycoords=ax.get_yaxis_transform(),
+                        xytext=(0, 2.1), textcoords=&quot;offset points&quot;, color=color, fontsize=8, ha=&quot;center&quot;,
+                        path_effects=[patheffects.withStroke(linewidth=2, foreground=&quot;white&quot;)])
+
+    ax.set(xscale=&quot;log&quot;, yscale=&quot;log&quot;, ylim=(lowest_error * .75, 2.8),
+           xlabel=&quot;Online time per cross section [ms]&quot;, ylabel=&quot;Maximum relative error&quot;)
+    ax.xaxis.set_major_locator(FixedLocator([.2, .5]))
+    ax.xaxis.set_major_formatter(ScalarFormatter())
+    ax.xaxis.set_minor_formatter(NullFormatter())
+    legend = [
+        Line2D([], [], marker=&quot;o&quot;, ls=&quot;&quot;, color=blues[-2], label=&quot;LROM&quot;),
+        Line2D([], [], marker=&quot;o&quot;, ls=&quot;&quot;, markeredgecolor=reds[-2], markerfacecolor=&quot;none&quot;, label=&quot;ROSE&quot;),
+    ]
+    symbols = [
+        Line2D([], [], color=&quot;.35&quot;, ls=&quot;&quot;, marker=m, ms=4, label=rf&quot;$({n},{k})$&quot;)
+        for m, (n,k) in zip(markers, configurations)
+    ]
+    ax.legend(handles=[*legend, *symbols],
+              ncols=3, loc=&quot;lower center&quot;, bbox_to_anchor=(.5, 1.01), frameon=False,
+              fontsize=9, columnspacing=1., handletextpad=.4)
+
+    timings = (
+        (&quot;LROM&quot;, lrom[&quot;lrom_seconds_8_16&quot;], &quot;#2764a6&quot;, .82, &quot;center&quot;),
+        (&quot;ROSE&quot;, rose[&quot;rose_seconds_8_16&quot;], &quot;#aa472c&quot;, .18, &quot;center&quot;),
+        (&quot;Numerov&quot;, lrom[&quot;numerov_fom_seconds&quot;], &quot;#505867&quot;, .18, &quot;center&quot;),
+        (&quot;Runge–Kutta&quot;, rose[&quot;rose_fom_seconds&quot;], &quot;#704e82&quot;, .82, &quot;right&quot;),
+    )
+    ref.set(xscale=&quot;log&quot;, xlim=(.095, 1100), ylim=(0, 1),
+            xlabel=&quot;Time per cross section [ms]&quot;, yticks=[])
+    ref.xaxis.set_major_locator(FixedLocator([.1, 1, 10, 100, 1000]))
+    ref.set_xticklabels([&quot;0.1&quot;, &quot;1&quot;, &quot;10&quot;, &quot;100&quot;, &quot;1000&quot;])
+    ref.grid(axis=&quot;x&quot;, alpha=.42)
+    ref.axhline(.5, lw=.8, color=&quot;.76&quot;)
+    for label, values, color, y, align in timings:
+        median = 1e3 * np.median(values)
+        ref.vlines(median, .33, .67, lw=2.7, color=color)
+        ref.text(median, y, label, ha=align, va=&quot;center&quot;, color=color, fontsize=9.5)
+    ref.spines[[&quot;left&quot;, &quot;right&quot;, &quot;top&quot;]].set_visible(False)
+    name = &quot;ca40_accuracy_cost_three_configurations&quot;
+    fig.savefig(output / f&quot;{name}.pdf&quot;)
+    fig.savefig(output / f&quot;{name}.png&quot;, dpi=300)
+    plt.close(fig)
+    return output / f&quot;{name}.pdf&quot;
+</code></pre>
+</main></body></html>

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>notebooks/paper_figures.ipynb | LROM Scattering</title>
+<link rel="stylesheet" href="../../workflow.css">
+<link rel="stylesheet" href="../../reference.css">
+<link rel="icon" href="../../../../favicon.svg" type="image/svg+xml"></head>
+<body class="workflow-reference-page"><main class="workflow-reference">
+<nav aria-label="Workflow references"><a href="../../../../workflow.html">How the code works</a> <a href="../../../../index.html">Companion home</a></nav>
+<h1>Paper figures notebook</h1><h1 id="reproduce-the-lrom-scattering-paper-figures">Reproduce the LROM scattering paper figures</h1><p>Figures 1 and 2 train one small Woods–Saxon emulator. Figure 3 renders saved benchmark measurements and projection references. Figure 4 reevaluates the stored posterior draws under the frozen calibration emulators.</p>
+<p>Install the release&#39;s paper dependencies and open this notebook from the repository root or the notebooks directory. See <a href="../paper/README.md.html">figure inputs and provenance</a> for the Figure 4 data paths and the separate calibration and timing commands.</p>
+
+<pre><code>from pathlib import Path
+import os
+import subprocess
+import sys
+
+from IPython.display import Image, display
+
+root = next(path for path in (Path.cwd(), *Path.cwd().parents)
+            if (path / &quot;paper&quot; / &quot;woods_saxon.py&quot;).is_file())
+sys.path[:0] = [str(root / &quot;src&quot;), str(root)]
+output = root / &quot;output&quot; / &quot;paper_figures&quot;
+
+# Optional notebook overrides. Environment variables also work.
+archive = Path(os.environ.get(&quot;LROM_FIG4_REPRODUCE&quot;, root / &quot;inputs&quot; / &quot;reproduce&quot;))
+posterior = Path(os.environ.get(&quot;LROM_FIG4_POSTERIOR&quot;, root / &quot;inputs&quot; / &quot;posterior.npz&quot;))
+archive_python = os.environ.get(&quot;LROM_FIG4_PYTHON&quot;, sys.executable)
+archive_platform = os.environ.get(&quot;LROM_FIG4_PLATFORM&quot;, &quot;cpu&quot;)</code></pre>
+<h2 id="figures-1-and-2-wavefunctions-and-reduced-coordinates">Figures 1 and 2 · Wavefunctions and reduced coordinates</h2><p>The single-channel neutron–Ca-40 example uses an incident lab energy of 14.1 MeV and a fixed diffuseness of 0.6718 fm. The reference potential has a 45 MeV depth and a 4 fm radius. The learned equation uses four wavefunction modes and two sampled-potential predictors. The 15 training pairs combine five depths from 40 to 50 MeV and three radii from 3.8 to 4.2 fm. The toy example uses a ridge strength of 1e-14.</p>
+<p>Figure 1 shows the full-order solutions, their shared basis and the predictor locations. Figure 2 compares the learned and Galerkin coordinates against projections of the held-out solutions onto that same basis.</p>
+
+<pre><code>from paper.figures import render_introductory_figures
+
+for figure in render_introductory_figures(output):
+    print(figure)
+    display(Image(filename=str(figure.with_suffix(&quot;.png&quot;)), width=780))</code></pre>
+<h2 id="figure-3-accuracy-and-cpu-cost">Figure 3 · Accuracy and CPU cost</h2><p>The locked benchmark compares LROM and ROSE for Ca-40 at 14.1 MeV. It uses 500 training and 100 held-out potentials, all 21 spin-angular channels through ℓ = 10, and the manuscript benchmark&#39;s 179 angles from 1° through 179°. The saved timings follow the reference hardware and software. Dashed segments show the median maximum relative error of each method&#39;s basis projection.</p>
+
+<pre><code>from paper.figures import render_accuracy_cost
+
+figure = render_accuracy_cost(output)
+print(figure)
+display(Image(filename=str(figure.with_suffix(&quot;.png&quot;)), width=470))</code></pre>
+<h2 id="figure-4-traintest-cross-section-predictions">Figure 4 · Train/test cross-section predictions</h2><p>The Figure 4 renderer reads the complete saved weighted pocoMC posterior, reselects the same draws using the recorded seed, and evaluates the archived signed-KD emulators. It also evaluates the canonical KD reference. The plotted held-out curves use the inferred normalization-width distribution without estimating a shift from the held-out measurements. This cell calls the plotting workflow directly and starts no calibration sampler.</p>
+
+<pre><code>if not archive.is_dir() or not posterior.is_file():
+    raise FileNotFoundError(
+        f&quot;Set LROM_FIG4_REPRODUCE and LROM_FIG4_POSTERIOR to the inputs described &quot;
+        f&quot;in paper/README.md. Checked {archive} and {posterior}.&quot;
+    )
+
+subprocess.run([
+    sys.executable, &quot;-m&quot;, &quot;paper.calibration&quot;, &quot;render&quot;,
+    &quot;--reproduce&quot;, str(archive.resolve()), &quot;--posterior&quot;, str(posterior.resolve()),
+    &quot;--output&quot;, str(output.resolve()), &quot;--python&quot;, archive_python,
+    &quot;--platform&quot;, archive_platform,
+], cwd=root, check=True)
+figure = output / &quot;figure_04_heldout_poco.pdf&quot;
+print(figure)
+display(Image(filename=str(figure.with_suffix(&quot;.png&quot;)), width=470))</code></pre>
+</main></body></html>

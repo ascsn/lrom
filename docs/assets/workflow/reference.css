@@ -1,0 +1,12 @@
+.workflow-reference { max-width: 70rem; padding: 2rem clamp(1rem, 4vw, 3rem) 4rem; }
+.workflow-reference nav { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
+.workflow-reference nav a { color: var(--teal); }
+.workflow-reference h1 { margin: 0 0 1.4rem; overflow-wrap: anywhere; }
+.workflow-reference h2, .workflow-reference h3 { margin: 1.65rem 0 .55rem; }
+.workflow-reference p, .workflow-reference pre, .workflow-reference table { margin: .65rem 0 1rem; }
+.workflow-reference pre { padding: .9rem; border: 1px solid var(--line); border-radius: .4rem; overflow: auto; }
+.workflow-reference pre code { white-space: pre; }
+.workflow-reference table { border-collapse: collapse; width: 100%; }
+.workflow-reference :is(th, td) { padding: .35rem .55rem; text-align: left; border-bottom: 1px solid var(--line); }
+.workflow-reference img { max-width: 100%; height: auto; }
+@media (max-width: 620px) { .workflow-reference table { display: block; overflow: auto; } }

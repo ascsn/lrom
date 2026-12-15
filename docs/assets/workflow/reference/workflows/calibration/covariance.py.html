@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workflows/calibration/covariance.py | LROM Scattering</title>
+<link rel="stylesheet" href="../../../workflow.css">
+<link rel="stylesheet" href="../../../reference.css">
+<link rel="icon" href="../../../../../favicon.svg" type="image/svg+xml"></head>
+<body class="workflow-reference-page"><main class="workflow-reference">
+<nav aria-label="Workflow references"><a href="../../../../../workflow.html">How the code works</a> <a href="../../../../../index.html">Companion home</a></nav>
+<h1>workflows/calibration/covariance.py</h1><pre><code>&quot;&quot;&quot;Compute the Gaussian log score for independent records with two covariance modes.&quot;&quot;&quot;
+
+
+def marginal_score(prediction, gamma, width, *, log_y, stat, compound, total, xp):
+    &quot;&quot;&quot;Score a log residual with diagonal variance and two independent modes.&quot;&quot;&quot;
+    residual = log_y - xp.log(xp.maximum(prediction, 1e-300))
+    inverse = 1 / (stat + gamma**2)
+    compound_precision = 1 + total(compound**2 * inverse)
+    compound_residual = total(compound * residual * inverse)
+    coupling = width * total(compound * inverse)
+    norm_precision = 1 + width**2 * total(inverse) - coupling**2 / compound_precision
+    norm_residual = width * total(residual * inverse) - coupling * compound_residual / compound_precision
+    quadratic = (xp.sum(residual**2 * inverse, axis=-1) -
+                 xp.sum(compound_residual**2 / compound_precision + norm_residual**2 / norm_precision,
+                        axis=-1))
+    log_determinant = (xp.sum(xp.log(2 * xp.pi / inverse), axis=-1) +
+                       xp.sum(xp.log(compound_precision) + xp.log(norm_precision), axis=-1))
+    return -0.5 * (quadratic + log_determinant)
+</code></pre>
+</main></body></html>

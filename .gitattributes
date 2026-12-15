@@ -1,0 +1,14 @@
+* text=auto eol=lf
+*.png binary
+*.npz binary
+*.gz binary
+*.zip binary
+*.woff2 binary
+# Generated data embedded as JavaScript: keep it out of diffs and language statistics.
+docs/assets/explorer-window-*.js -diff linguist-generated
+docs/assets/data-*.js -diff linguist-generated
+docs/assets/*-data.js -diff linguist-generated
+docs/assets/workflow/workflow-curves.js -diff linguist-generated
+docs/assets/chalktalk/_chalktalk/vendor.js -diff linguist-vendored
+# Exact copies of files inside the model ZIP: never change their bytes.
+tools/model_zip_patch/lrom-global-neutron/** -text

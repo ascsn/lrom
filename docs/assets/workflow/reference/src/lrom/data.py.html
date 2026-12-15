@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>src/lrom/data.py | LROM Scattering</title>
+<link rel="stylesheet" href="../../../workflow.css">
+<link rel="stylesheet" href="../../../reference.css">
+<link rel="icon" href="../../../../../favicon.svg" type="image/svg+xml"></head>
+<body class="workflow-reference-page"><main class="workflow-reference">
+<nav aria-label="Workflow references"><a href="../../../../../workflow.html">How the code works</a> <a href="../../../../../index.html">Companion home</a></nav>
+<h1>src/lrom/data.py</h1><pre><code>&quot;&quot;&quot;Sampling and reusable full-order training databases.&quot;&quot;&quot;
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+import json
+from pathlib import Path
+from typing import Mapping, Sequence
+
+import numpy as np
+
+from .channels import Channel
+from .reduced import latin_hypercube
+
+
+@dataclass(frozen=True)
+class InputSpace:
+    &quot;&quot;&quot;Named continuous, integer-valued, and fixed model inputs.
+
+    Integer inputs such as ``A`` and ``Z`` remain ordered numerical variables;
+    the distinction only prevents sampling or accepting nonphysical fractions.
+    &quot;&quot;&quot;
+
+    continuous: Mapping[str, tuple[float, float]] = field(default_factory=dict)
+    integers: Mapping[str, Sequence[int]] = field(default_factory=dict)
+    fixed: Mapping[str, float | int] = field(default_factory=dict)
+
+    def sample(self, count: int, seed: int = 0) -&gt; list[dict[str, float | int]]:
+        &quot;&quot;&quot;Draw reproducible samples and return one named dictionary per case.&quot;&quot;&quot;
+        if count &lt;= 0:
+            raise ValueError(&quot;count must be positive&quot;)
+        names = tuple(self.continuous)
+        if names:
+            bounds = np.asarray([self.continuous[name] for name in names], float)
+            continuous_rows = latin_hypercube(
+                bounds[:, 0], bounds[:, 1], count, seed
+            )
+        else:
+            continuous_rows = np.empty((count, 0))
+        rng = np.random.default_rng(seed + 7919)
+        rows: list[dict[str, float | int]] = []
+        for index in range(count):
+            row = dict(self.fixed)
+            row.update({name: float(continuous_rows[index, column])
+                        for column, name in enumerate(names)})
+            for name, allowed in self.integers.items():
+                values = np.asarray(allowed, dtype=int)
+                if values.size == 0:
+                    raise ValueError(f&quot;integer input {name!r} has no allowed values&quot;)
+                row[name] = int(rng.choice(values))
+            rows.append(row)
+        return rows
+
+    def validate(self, samples: Sequence[Mapping[str, float | int]]) -&gt; None:
+        &quot;&quot;&quot;Validate names, ranges, and integrality without changing samples.&quot;&quot;&quot;
+        required = set(self.continuous) | set(self.integers) | set(self.fixed)
+        for sample in samples:
+            missing = required.difference(sample)
+            if missing:
+                raise ValueError(f&quot;sample is missing inputs: {sorted(missing)}&quot;)
+            for name, (lower, upper) in self.continuous.items():
+                if not lower &lt;= float(sample[name]) &lt;= upper:
+                    raise ValueError(f&quot;{name} lies outside its input range&quot;)
+            for name, allowed in self.integers.items():
+                value = sample[name]
+                if int(value) != value or int(value) not in set(map(int, allowed)):
+                    raise ValueError(f&quot;{name} must be one of {list(allowed)}&quot;)
+
+
+@dataclass
+class TrainingData:
+    &quot;&quot;&quot;Reusable scaled-coordinate FOM solutions and operator snapshots.&quot;&quot;&quot;
+
+    samples: list[dict[str, float | int]]
+    reference_sample: dict[str, float | int]
+    s_mesh: np.ndarray
+    channels: tuple[Channel, ...]
+    wavefunctions: dict[Channel, np.ndarray]
+    reference_wavefunctions: dict[Channel, np.ndarray]
+    potentials: dict[Channel, np.ndarray]
+    reference_potentials: dict[Channel, np.ndarray]
+    s_matrices: dict[Channel, np.ndarray]
+    reference_s_matrices: dict[Channel, complex]
+    physical_radii: np.ndarray | None = None
+    reference_radius: np.ndarray | None = None
+    metadata: dict = field(default_factory=dict)
+
+    @property
+    def radius(self) -&gt; np.ndarray:
+        &quot;&quot;&quot;Deprecated alias for the common coordinate mesh.
+
+        The shared LROM coordinate is now ``s=k r``; use :attr:`s_mesh` in new
+        code. Physical radii vary by sample and live in ``physical_radii``.
+        &quot;&quot;&quot;
+        return self.s_mesh
+
+    def save(self, path: str | Path) -&gt; None:
+        &quot;&quot;&quot;Save the complete database as one compressed, portable NPZ file.&quot;&quot;&quot;
+        arrays: dict[str, np.ndarray] = {&quot;s_mesh&quot;: np.asarray(self.s_mesh)}
+        if self.physical_radii is not None:
+            arrays[&quot;physical_radii&quot;] = np.asarray(self.physical_radii)
+        if self.reference_radius is not None:
+            arrays[&quot;reference_radius&quot;] = np.asarray(self.reference_radius)
+        for index, channel in enumerate(self.channels):
+            arrays[f&quot;wave_{index}&quot;] = self.wavefunctions[channel]
+            arrays[f&quot;reference_wave_{index}&quot;] = self.reference_wavefunctions[channel]
+            arrays[f&quot;potential_{index}&quot;] = self.potentials[channel]
+            arrays[f&quot;reference_potential_{index}&quot;] = self.reference_potentials[channel]
+            arrays[f&quot;s_{index}&quot;] = self.s_matrices[channel]
+            arrays[f&quot;reference_s_{index}&quot;] = np.asarray(self.reference_s_matrices[channel])
+        description = {
+            &quot;samples&quot;: self.samples,
+            &quot;reference_sample&quot;: self.reference_sample,
+            &quot;channels&quot;: [list(channel) for channel in self.channels],
+            &quot;metadata&quot;: self.metadata,
+        }
+        arrays[&quot;description_json&quot;] = np.asarray(json.dumps(description))
+        np.savez_compressed(Path(path), **arrays)
+
+    def subset(
+        self,
+        indices: Sequence[int] | np.ndarray,
+        *,
+        reference_index: int | None = None,
+    ) -&gt; &quot;TrainingData&quot;:
+        &quot;&quot;&quot;Return selected cases without repeating any full-order solves.
+
+        ``reference_index`` refers to a case in the original database and must
+        also be retained.  Choosing a local reference is useful for an
+        energy-window emulator whose basis should be centered in that window.
+        &quot;&quot;&quot;
+        selected = np.asarray(indices, dtype=int).reshape(-1)
+        if selected.size == 0:
+            raise ValueError(&quot;a training-data subset cannot be empty&quot;)
+        if np.any(selected &lt; 0) or np.any(selected &gt;= len(self.samples)):
+            raise IndexError(&quot;training-data subset index is out of range&quot;)
+
+        if reference_index is None:
+            reference_sample = dict(self.reference_sample)
+            reference_wavefunctions = {
+                channel: np.asarray(values).copy()
+                for channel, values in self.reference_wavefunctions.items()
+            }
+            reference_potentials = {
+                channel: np.asarray(values).copy()
+                for channel, values in self.reference_potentials.items()
+            }
+            reference_s_matrices = dict(self.reference_s_matrices)
+            reference_radius = (
+                None if self.reference_radius is None
+                else np.asarray(self.reference_radius).copy()
+            )
+        else:
+            reference_index = int(reference_index)
+            if reference_index not in set(selected.tolist()):
+                raise ValueError(&quot;reference_index must be retained by indices&quot;)
+            reference_sample = dict(self.samples[reference_index])
+            reference_wavefunctions = {
+                channel: np.asarray(values[reference_index]).copy()
+                for channel, values in self.wavefunctions.items()
+            }
+            reference_potentials = {
+                channel: np.asarray(values[reference_index]).copy()
+                for channel, values in self.potentials.items()
+            }
+            reference_s_matrices = {
+                channel: complex(values[reference_index])
+                for channel, values in self.s_matrices.items()
+            }
+            reference_radius = (
+                None if self.physical_radii is None
+                else np.asarray(self.physical_radii[reference_index]).copy()
+            )
+
+        return TrainingData(
+            samples=[dict(self.samples[index]) for index in selected],
+            reference_sample=reference_sample,
+            s_mesh=np.asarray(self.s_mesh).copy(),
+            channels=tuple(self.channels),
+            wavefunctions={
+                channel: np.asarray(values[selected]).copy()
+                for channel, values in self.wavefunctions.items()
+            },
+            reference_wavefunctions=reference_wavefunctions,
+            potentials={
+                channel: np.asarray(values[selected]).copy()
+                for channel, values in self.potentials.items()
+            },
+            reference_potentials=reference_potentials,
+            s_matrices={
+                channel: np.asarray(values[selected]).copy()
+                for channel, values in self.s_matrices.items()
+            },
+            reference_s_matrices=reference_s_matrices,
+            physical_radii=(
+                None if self.physical_radii is None
+                else np.asarray(self.physical_radii[selected]).copy()
+            ),
+            reference_radius=reference_radius,
+            metadata={**self.metadata, &quot;subset_size&quot;: int(selected.size)},
+        )
+
+    @classmethod
+    def load(cls, path: str | Path) -&gt; &quot;TrainingData&quot;:
+        &quot;&quot;&quot;Load a database previously written by :meth:`save`.&quot;&quot;&quot;
+        with np.load(Path(path), allow_pickle=False) as archive:
+            description = json.loads(str(archive[&quot;description_json&quot;]))
+            channels = tuple((int(c[0]), float(c[1])) for c in description[&quot;channels&quot;])
+            return cls(
+                samples=description[&quot;samples&quot;],
+                reference_sample=description[&quot;reference_sample&quot;],
+                s_mesh=(archive[&quot;s_mesh&quot;] if &quot;s_mesh&quot; in archive else archive[&quot;radius&quot;]),
+                channels=channels,
+                wavefunctions={c: archive[f&quot;wave_{i}&quot;] for i, c in enumerate(channels)},
+                reference_wavefunctions={c: archive[f&quot;reference_wave_{i}&quot;] for i, c in enumerate(channels)},
+                potentials={c: archive[f&quot;potential_{i}&quot;] for i, c in enumerate(channels)},
+                reference_potentials={c: archive[f&quot;reference_potential_{i}&quot;] for i, c in enumerate(channels)},
+                s_matrices={c: archive[f&quot;s_{i}&quot;] for i, c in enumerate(channels)},
+                reference_s_matrices={c: complex(archive[f&quot;reference_s_{i}&quot;].item()) for i, c in enumerate(channels)},
+                physical_radii=(archive[&quot;physical_radii&quot;] if &quot;physical_radii&quot; in archive else None),
+                reference_radius=(archive[&quot;reference_radius&quot;] if &quot;reference_radius&quot; in archive else None),
+                metadata=description[&quot;metadata&quot;],
+            )
+</code></pre>
+</main></body></html>

@@ -1,0 +1,141 @@
+.workbench { grid-template-columns: minmax(0, 1fr); }
+.workbench input[type=number] { width: 7rem; }
+.workbench input[type=number], .workbench input[type=text] { min-height: 2.25rem; padding: .35rem .55rem; border: 1px solid var(--line); border-radius: .35rem; color: var(--ink); background: var(--surface); }
+.workbench details { border-top: 1px solid var(--line); padding-top: .65rem; }
+.workbench summary { cursor: pointer; color: var(--accent); }
+.workbench details > div { margin-top: .7rem; }
+.workbench output { font-variant-numeric: tabular-nums; }
+.workbench-energy input { flex: 1; min-width: 8rem; }
+.workbench-charts { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+.workbench-charts h2 { font-size: clamp(1rem, 2.3vw, 1.45rem); }
+.workbench-map { width: min(44rem, calc(100% - 2rem)); margin: auto; color: var(--ink); }
+.workbench-map::backdrop { background: #050912b8; }
+.workbench-map svg { display: block; width: 100%; }
+.workbench-map svg line { stroke: var(--line); }
+.workbench-map svg text:not([fill]) { fill: var(--muted); }
+.workbench-map svg circle { cursor: pointer; }
+.workbench-map svg circle:is(:hover,:focus-visible) { r: 8; fill: #ffcc8f; }
+.workbench-map form { float: right; }
+.workbench .control-strip > label { max-width: 100%; grid-template-columns: minmax(0, 1fr); }
+.workbench .control-strip select { min-width: 0; }
+.workbench .local-parameters label { align-content: end; }
+.workbench [hidden] { display: none; }
+.lab-checks label { display: flex; align-items: baseline; }
+.lab-checks input { width: auto; }
+.lab-observations { max-height: 19rem; }
+#lab-corner-panel.corner-expanded { grid-column: 1 / -1; }
+#lab-corner-panel.corner-expanded svg { max-width: 70rem; margin-inline: auto; }
+#lab-curve text, #repro-bands text { font-size: 13px; }
+@media (max-width: 760px) { .workbench-charts { grid-template-columns: minmax(0, 1fr); } }
+.nuclide-map .nuclide-observed {fill:#36465e}
+.nuclide-map .nuclide-mass {fill:#657a99}
+.nuclide-map .nuclide-stable {fill:#070a10;stroke:#aebdd2;stroke-width:.32}
+.nuclide-map .nuclide-data {fill:#83d9ff;stroke:#132439;stroke-width:.4}
+.nuclide-map .nuclide-star {fill:#ffcc8f;stroke:#131b2c;stroke-width:1.25;paint-order:stroke}
+.nuclide-targets rect {cursor:pointer}
+.nuclide-targets rect:hover,.nuclide-targets rect:focus {fill:#f4c88e;outline:none}
+.nuclide-legend .known,.nuclide-legend .mass,.nuclide-legend .stable {width:.65rem;height:.65rem;display:inline-block;border:1px solid #aebdd2}
+.nuclide-legend .known {background:#36465e}
+.nuclide-legend .mass {background:#657a99}
+.nuclide-legend .stable {background:#070a10}
+.nuclide-legend .measured {color:#83d9ff}
+.optical-workspace {display:grid;gap:1rem;align-items:start}
+.optical-mini-map {width:100%;height:clamp(75px,12vh,145px)}
+.optical-location {gap:.6rem;align-items:end}
+.optical-location label {min-width:0}
+.optical-location input {width:100%}
+.optical-results .workbench-charts {grid-template-columns:1fr}
+.optical-results .workbench-charts h2 {font-size:clamp(1.1rem,2vw,1.55rem)}
+.optical-results .workbench-charts svg {max-height:43vh}
+@media (min-width:900px) {
+  .optical-workspace {grid-template-columns:minmax(255px, .72fr) minmax(0, 2fr)}
+  .optical-controls {max-height:calc(100dvh - 2rem);overflow:auto;position:sticky;top:1rem}
+  .optical-results {position:sticky;top:1rem;min-width:0}
+  .optical-location {display:grid;grid-template-columns:1fr 1fr;position:sticky;top:0;z-index:3;background:#171c2a;padding:.4rem 0}
+  .optical-location .optical-mini-map {grid-column:1/-1}
+  .optical-controls .control-strip label,.optical-controls .control-strip select {min-width:0;max-width:100%}
+  .optical-controls .local-parameters {grid-template-columns:1fr}
+}
+.paper-depth-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:1rem}
+.paper-depth-grid label {display:grid;grid-template-columns:1fr auto;gap:.4rem}
+.paper-depth-grid input {grid-column:1/-1;width:100%}
+.paper-grid-controls {margin-top:.8rem}
+.paper-grid-controls input {max-width:7rem}
+#surface-plot {cursor:grab;touch-action:none}
+#surface-plot:active {cursor:grabbing}
+#surface-plot [data-point] {cursor:pointer}
+.chart-legend .dotted {border-top-style:dotted}
+.paper-metrics {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:1rem}
+.paper-metrics section {border:1px solid var(--line,#39455c);border-radius:.65rem;padding:.75rem}
+.paper-metrics h4 {margin:0 0 .5rem}
+.paper-metric {display:grid;grid-template-columns:7rem 1fr 5.1rem;gap:.45rem;align-items:center;font-size:.88rem}
+.paper-metric strong {font-variant-numeric:tabular-nums;text-align:right;font-size:.8rem}
+.paper-meter {height:.45rem;background:#2b364c;border-radius:5px;display:block}
+.paper-meter i {height:100%;display:block;border-radius:5px}
+.nuclide-map text {fill:#b7c5dc}
+.nuclide-map text.nuclide-star {fill:#ffcc8f}
+.workbench-map .nuclide-map circle:hover {r:1.8;fill:#83d9ff}
+.optical-location [data-open-nuclides] {grid-column:1/-1;padding:.45rem .65rem}
+@media (min-width:1100px) {
+  .optical-results .workbench-charts {grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);align-items:start}
+  .optical-results .workbench-charts svg {max-height:none}
+  .optical-results .workbench-charts {gap:.85rem}
+  .optical-results .workbench-charts .plot text {font-size:17px}
+  #paper-coordinate-panels.paired:not(.main-first) .secondary-coordinate {order:-2}
+  #paper-coordinate-panels.paired:not(.main-first) .primary-coordinate {order:-1}
+  #paper-coordinate-panels.paired:not(.main-first) .secondary-error {order:1}
+  #paper-coordinate-panels.paired:not(.main-first) .primary-error {order:2}
+}
+#lab-curve text,#repro-bands text {font-size:16px}
+#lab-curve g[clip-path] line,#repro-bands g[clip-path] line {stroke-width:1.5;opacity:.9}
+#paper-coordinate-panels [hidden] {display:none}
+.nuclide-map .nuclide-mass {stroke:#8d9db4;stroke-width:.19}
+@media (min-width:900px) {
+  .optical-workspace .optical-controls {gap:.65rem;padding:1rem}
+  .optical-location .optical-mini-map {height:clamp(78px,9vh,116px)}
+  .optical-controls #local-mode-note {line-height:1.35}
+}
+.optical-shell .page-intro {padding-top:clamp(1.25rem,3vw,2.25rem);padding-bottom:1.1rem}
+.optical-shell .page-intro h1 {font-size:clamp(2.2rem,5vw,3.65rem)}
+.optical-controls .story-steps {display:grid;grid-template-columns:1fr 1fr;gap:.25rem}
+.optical-controls .story-steps button {padding-inline:.38rem;min-width:0}
+.figure-depth-key {display:grid;grid-template-columns:auto minmax(9rem,21rem);gap:.6rem;align-items:start}
+#figure-depth-gradient {height:.6rem;border-radius:1rem}
+.figure-depth-ticks {display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted)}
+.paper-elastic-controls {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:.75rem}
+.paper-elastic-entry {display:grid;gap:.35rem}
+.paper-elastic-entry input[type=number] {width:4.5rem}
+#paper-elastic-plot {max-width:55rem;margin-inline:auto}
+#paper-elastic-reset {justify-self:start}
+.likelihood-details > summary {font-size:1.2rem}
+.likelihood-notes {max-width:72ch;font-size:clamp(1.05rem,1.6vw,1.22rem);line-height:1.65}
+.likelihood-notes h3 {font-size:1.15em;margin:1.4em 0 .4em}
+.likelihood-notes p {margin:.55em 0}
+.display-equation {overflow-x:auto;text-align:center;padding:.65em 0;margin:.6em 0}
+.display-equation math {width:max-content;margin-inline:auto;font-size:1.16em}
+.fit-pseudo {color:#efbb82}
+#local-calibrate[aria-disabled="true"] {opacity:.65;cursor:default}
+.coordinate-workspace {display:grid;gap:1rem;align-items:start}
+.coordinate-results {min-width:0}
+@media (min-width:900px) {
+  .coordinate-workspace {grid-template-columns:minmax(12rem, .72fr) minmax(0, 3fr)}
+  .coordinate-controls {
+    display:grid;
+    position:sticky;
+    top:1rem;
+    padding:1rem;
+    max-height:calc(100dvh - 2rem);
+    overflow:auto;
+  }
+  .coordinate-controls input,.coordinate-controls select {width:100%;min-width:0}
+}
+#surface-plot .surface-axis-label {
+  font-size:12px;
+  fill:currentColor;
+  paint-order:stroke;
+  stroke:var(--surface);
+  stroke-width:3px;
+  stroke-linejoin:round;
+  pointer-events:none;
+}
+#surface-plot .surface-axis-name {font-weight:650}

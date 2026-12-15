@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resources | LROM Scattering</title>
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/resources.css">
+  <script src="assets/nav.js" defer></script>
+  <script src="assets/site-config.js" defer></script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <div id="site-nav"></div>
+  <main class="shell resources">
+    <header class="page-intro">
+      <h1>Resources</h1>
+      <p>Run the trained neutron elastic-scattering emulator in Python, or browse the code used for the paper.</p>
+      <div class="resource-links"><a href="workflow.html">How the code works</a><a data-config-href="repoUrl" rel="noopener">GitHub repository</a></div>
+    </header>
+    <section class="panel resource-package" aria-labelledby="package-heading">
+      <div>
+        <h2 id="package-heading">Trained global LROM</h2>
+        <p>Three potential-only models for neutrons at laboratory energies from 5 to 100 MeV. The ZIP includes the trained models, a Python runner, and a self-test.</p>
+        <a class="button" id="model-download" data-config-href="releaseDownload" data-config-path="lrom-global-neutron.zip" rel="noopener">Download trained LROM · ZIP (151 MB)</a>
+        <p class="resource-note">lrom-global-neutron.zip · 151,451,126 bytes · SHA-256 <code class="resource-sha">97083a9fcff83c220e117eb0a2d9d371abda5ca47b268d4e8cd422aa20f07b45</code></p>
+        <p class="resource-note">The ZIP is a file of the repository’s <a data-config-href="releasePage" rel="noopener">GitHub release</a>, together with the weighted manuscript posterior, cross-section draws for each calibration record, and <code>SHA256SUMS</code>.</p>
+        <p class="resource-note">The model files are Python pickles. Use the official bundle.</p>
+      </div>
+      <div class="resource-code">
+        <p>Unzip the bundle. In the extracted folder, use Python 3.11 or later to install the dependencies, verify the models, and run the calcium-60 example.</p>
+        <pre><code>python -m pip install -r requirements.txt
+python explorer_emulator.py --self-test
+python explorer_emulator.py --z 20 --n 40 --energy-mev 30 &gt; ca60-30MeV.json</code></pre>
+        <p class="resource-note">The JSON contains the center-of-mass angles in degrees and the differential cross section in mb/sr.</p>
+      </div>
+    </section>
+    <section aria-labelledby="contact-heading">
+      <h2 id="contact-heading">For inquiries</h2>
+      <ul>
+        <li>Pablo Giuliani · <a href="mailto:giulianp@frib.msu.edu">giulianp@frib.msu.edu</a></li>
+        <li>Kyle Godbey · <a href="mailto:kgodbey@nvidia.com">kgodbey@nvidia.com</a></li>
+      </ul>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+</body>
+</html>

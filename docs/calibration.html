@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bayesian Lab | LROM Scattering</title>
+  <link rel="stylesheet" href="assets/site.css"><link rel="stylesheet" href="assets/workbench.css">
+  <script defer src="assets/nav.js"></script><script defer src="assets/plot.js"></script>
+  <script defer src="assets/calibration-engine.js"></script><script defer src="assets/calibration-cases.js"></script>
+  <script defer src="assets/global-kd-data.js"></script><script defer src="assets/global-kd.js"></script>
+  <script defer src="assets/data-measurements.js"></script><script defer src="assets/nuclide-data.js"></script><script defer src="assets/kinematics.js"></script>
+  <script defer src="assets/online-fit.js"></script><script defer src="assets/bayesian-lab.js"></script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <div id="site-nav"></div>
+  <main class="shell">
+    <header class="page-intro"><h1>Bayesian Lab</h1><p>Fit a local neutron optical potential to measured or synthetic cross sections. Watch the samples and the predicted cross section update as the sampler runs.</p></header>
+    <section class="panel stack workbench" aria-label="Local optical-potential calibration">
+      <div id="lab-kinematics" class="control-strip">
+        <label>Neutrons N <input type="number" min="0" max="177" step="1"></label>
+        <label>Protons Z <input type="number" min="0" max="118" step="1"></label>
+        <label>Beam energy [MeV] <input type="number" min="5" max="30" step="any"></label>
+        <output aria-live="polite"></output><button type="button" class="button secondary" data-open-nuclides>Nuclear chart</button>
+        <dialog class="panel workbench-map"><form method="dialog"><button class="button secondary">Close</button></form><h2>Chart of nuclides</h2><p class="note">Select a nuclide to move the star. A marked isotope has elastic-scattering measurements in the catalog. Selecting one opens the closest measured energy within the live range when available.</p><div class="chart-legend nuclide-legend"><span><i class="known"></i>Known nuclide</span><span><i class="mass"></i>Experimentally constrained mass</span><span><i class="stable"></i>Stable</span><span><i class="dot measured"></i>Scattering data</span></div><svg class="nuclide-map" viewBox="0 0 620 365" role="group" aria-label="Nuclides by neutron and proton number"></svg><p class="note"><a href="https://doi.org/10.1088/1674-1137/abddb0">AME2020</a> · <a href="https://doi.org/10.1088/1674-1137/abddae">NUBASE2020</a> · Layout inspired by the <a href="https://people.physics.anu.edu.au/~ecs103/chart/">Colourful Nuclide Chart</a>.</p></dialog>
+      </div>
+      <div class="control-strip">
+        <label>Dataset <select id="lab-data"></select></label>
+        <label>Likelihood <select id="lab-likelihood"><option value="gaussian">Gaussian</option><option value="student">Student-t (4 degrees of freedom)</option></select></label>
+        <label><span><input id="lab-temper" type="checkbox"> Divide log likelihood by N</span></label>
+        <label><span><input id="lab-discrepancy" type="checkbox"> Include model discrepancy</span></label>
+        <label id="lab-delta-control" hidden>Log-space discrepancy δ <input id="lab-delta" type="number" min="0" max="1" step=".01" value=".10"></label>
+        <label id="lab-noise-control" hidden>Synthetic error [%] <input id="lab-noise" type="number" min="1" max="50" value="10"></label>
+        <button id="lab-run" type="button" class="button">Run calibration</button>
+        <button id="lab-continue" type="button" class="button secondary" hidden>Continue sampling</button>
+        <button id="lab-stop" type="button" class="button secondary" hidden>Stop</button>
+        <button id="lab-export" type="button" class="button secondary" disabled>Download samples</button>
+      </div>
+      <p class="note" id="lab-summary"></p>
+      <p class="note" id="lab-status" role="status" aria-live="polite"></p>
+      <p class="note" id="lab-rate"></p>
+      <div class="two-plots workbench-charts">
+        <div><h2>Elastic cross section</h2><svg id="lab-curve" class="plot" viewBox="0 0 620 330" role="img" aria-label="Angular distribution and posterior interval"></svg><p class="note">Dashed line: standard KD. Blue band: pointwise 95% interval from the fit.</p><label id="lab-band-control" hidden><input type="checkbox" id="lab-band-toggle" checked> Show discrepancy band</label><p id="lab-band-note" class="note" hidden>Orange shows the posterior median multiplied by exp(±δ), one log-space discrepancy scale. The interval shows the discrepancy contribution by itself.</p></div>
+        <div id="lab-corner-panel"><h2>Optical-parameter posterior</h2><button id="lab-enlarge" type="button" class="button secondary" aria-pressed="false">Enlarge corner plot</button><svg id="lab-corner" class="plot" role="img" aria-label="Live corner plot of optical parameters"></svg><p class="note">The corner plot shows current walkers during warm-up, then retained samples. Orange marks the generating parameters for synthetic data.</p></div>
+      </div>
+      <details open><summary>Markov chain traces</summary><div class="control-strip"><label>Parameter <select id="lab-trace-parameter"></select></label><label>Walkers <input id="lab-walkers" type="number" min="4" max="64" value="16"></label><label>Trace playback <select id="lab-pace"><option value="0">Live</option><option value="45">Slow</option><option value="160">Step through</option></select></label></div><svg id="lab-trace" class="plot" viewBox="0 0 700 245" role="img" aria-label="One parameter traced across all ensemble walkers"></svg></details>
+      <details class="likelihood-details"><summary>Likelihood equations</summary>
+        <div class="likelihood-notes">
+          <h3>Residuals and uncertainty</h3>
+          <p>At angle <i>i</i>, let <i>f</i><sub>i</sub> be the predicted cross section, <i>y</i><sub>i</sub> the observed value, and <i>σ</i><sub>i</sub> its reported uncertainty. By default the fit uses residuals in cross-section units.</p>
+          <div class="display-equation"><math display="block">
+            <msub><mi>r</mi><mi>i</mi></msub><mo>=</mo><msub><mi>f</mi><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mo>,</mo><mspace width="1.4em"/><msub><mi>s</mi><mi>i</mi></msub><mo>=</mo><msub><mi>σ</mi><mi>i</mi></msub><mo>.</mo>
+          </math></div>
+          <p>With model discrepancy enabled, the fit uses log-space residuals and adds the chosen discrepancy scale <i>δ</i> in quadrature to the relative observational uncertainty.</p>
+          <div class="display-equation"><math display="block">
+            <msub><mi>r</mi><mi>i</mi></msub><mo>=</mo><mi>ln</mi><mo>(</mo><mfrac><msub><mi>f</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub></mfrac><mo>)</mo><mo>,</mo><mspace width="1.4em"/>
+            <msubsup><mi>s</mi><mi>i</mi><mn>2</mn></msubsup><mo>=</mo><msup><mrow><mo>(</mo><mfrac><msub><mi>σ</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub></mfrac><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mi>δ</mi><mn>2</mn></msup><mo>.</mo>
+          </math></div>
+          <h3>Gaussian and Student-t likelihoods</h3>
+          <p>The likelihood sums over the <i>N</i> observations included in the fit. Up to an additive constant, the Gaussian log likelihood is</p>
+          <div class="display-equation"><math display="block">
+            <mi>ℓ</mi><mo>=</mo><mo>−</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover>
+            <mo>[</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mrow><mo>(</mo><mfrac><msub><mi>r</mi><mi>i</mi></msub><msub><mi>s</mi><mi>i</mi></msub></mfrac><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><mi>ln</mi><mo>(</mo><msub><mi>s</mi><mi>i</mi></msub><mo>)</mo><mo>]</mo><mo>.</mo>
+          </math></div>
+          <p>Student-t gives large residuals less weight. The Lab uses <i>ν</i> = 4 degrees of freedom.</p>
+          <div class="display-equation"><math display="block">
+            <mi>ℓ</mi><mo>=</mo><mo>−</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover>
+            <mo>[</mo><mfrac><mrow><mi>ν</mi><mo>+</mo><mn>1</mn></mrow><mn>2</mn></mfrac><mi>ln</mi><mo>(</mo><mn>1</mn><mo>+</mo><mfrac><msup><mrow><mo>(</mo><mfrac><msub><mi>r</mi><mi>i</mi></msub><msub><mi>s</mi><mi>i</mi></msub></mfrac><mo>)</mo></mrow><mn>2</mn></msup><mi>ν</mi></mfrac><mo>)</mo><mo>+</mo><mi>ln</mi><mo>(</mo><msub><mi>s</mi><mi>i</mi></msub><mo>)</mo><mo>]</mo><mo>.</mo>
+          </math></div>
+          <p>The <strong>Divide log likelihood by N</strong> option uses <i>ℓ</i>/<i>N</i> with the same prior.</p>
+        </div>
+      </details>
+      <details><summary>Advanced fit settings</summary>
+        <div class="control-strip">
+          <label>Gaussian prior width <select id="lab-prior"><option value=".35">Narrow</option><option value=".65" selected>Medium</option><option value="1">Broad</option></select></label>
+          <label>Sweeps per run <input type="number" id="lab-length" min="20" max="5000" value="300"></label>
+          <label>Synthetic seed <input id="lab-seed" type="number" min="0" max="2147483647" value="7419"></label>
+        </div>
+        <h3>Parameters to fit</h3><p class="note">Unselected parameters remain at standard KD. A larger fit may need more walkers and longer chains.</p><div id="lab-params" class="local-parameters lab-checks"></div>
+        <h3>Observations</h3><p class="note">Include, exclude, or edit values and uncertainties for this run.</p>
+        <div class="table-wrap lab-observations"><table class="data-table"><thead><tr><th>Use</th><th>Angle [deg]</th><th>Cross section [mb/sr]</th><th>Uncertainty [mb/sr]</th></tr></thead><tbody id="lab-points"></tbody></table></div>
+      </details>
+      <details><summary>How this fit works</summary><p class="note">The browser uses an ensemble Metropolis sampler with differential-evolution proposals. Bounds are set around the local standard KD parameters at the selected kinematics. The dashed prediction and synthetic observations use the frozen LROM. This demonstration reports proposal acceptance and retained states, which can be correlated. Use longer or independent runs to assess convergence.</p></details>
+    </section>
+  </main><div id="site-footer"></div>
+</body>
+</html>
+
+
+

@@ -1,0 +1,250 @@
+/* chalktalk engine css 0.1.0 sha256:4e4d0983c5668001 */
+/* ---- 00_tokens.css ---- */
+/* 00_tokens: every theme token's default on :root (the paper preset's values; src/chalktalk/themes/tokens.json is
+   the schema). A theme file overrides them under :root[data-theme="<name>"]; nothing else in the engine CSS
+   names a colour, a font or a size. */
+:root {
+  /* colour */
+  --ct-bg: #FBFAF6;
+  --ct-letterbox: #E6E4DE;
+  --ct-ink: #1C1C1E;
+  --ct-muted: #55595F;
+  --ct-faint: #8A8D93;
+  --ct-grid: #E3E1DA;
+  --ct-accent: #1F5EA8;
+  --ct-accent2: #B8321F;
+  --ct-decor: var(--ct-accent);
+  --ct-cat1: #1F5EA8;
+  --ct-cat2: #C2552B;
+  --ct-cat3: #2E7D4F;
+  --ct-cat4: #7B4FA6;
+  --ct-cat5: #A37A12;
+  --ct-cat6: #2A8A99;
+  --ct-cat7: #A23B72;
+  --ct-cat8: #5F6B7A;
+  --ct-pos: #2E7D4F;
+  --ct-neg: #B8321F;
+  --ct-map-lo: #2B5C8A;
+  --ct-map-mid: #F2EFE8;
+  --ct-map-hi: #B8432F;
+  /* type */
+  --ct-font: "Avenir Next", "Avenir", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --ct-font-math: "STIX Two Math", "Cambria Math", "Latin Modern Math", "STIX Two Text", serif;
+  --ct-font-mono: "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --ct-size-display: 76px;
+  --ct-size-title: 50px;
+  --ct-size-subtitle: 32px;
+  --ct-size-body: 36px;
+  --ct-size-label: 32px;
+  --ct-size-small: 27px;
+  --ct-size-caption: 30px;
+  --ct-size-math: 34px;
+  --ct-size-footer: 24px;
+  --ct-weight-title: 600;
+  --ct-weight-body: 400;
+  --ct-title-line-height: 1.15;
+  --ct-line-height: 1.25;
+  --ct-text-floor: 24px;
+  --ct-footer-floor: 24px;
+  /* space */
+  --ct-margin-x: 80px;
+  --ct-title-top: 44px;
+  --ct-subtitle-top: 120px;
+  --ct-content-top: 140px;
+  --ct-content-bottom: 120px;
+  --ct-gutter: 64px;
+  --ct-gap-para: 36px;
+  --ct-caption-bottom: 46px;
+  --ct-axis-offset: 12px;
+  --ct-tick-len: 10px;
+  --ct-tick-gap: 8px;
+  --ct-axis-title-gap: 14px;
+  /* motion */
+  --ct-ease: cubicInOut;
+  --ct-motion-scale: 1;
+  --ct-dur-fade: 0.6s;
+  --ct-dur-draw: 1s;
+  --ct-dur-data: 1.2s;
+  /* marks */
+  --ct-point: var(--ct-ink);
+  --ct-point-r: 7px;
+  --ct-bar: var(--ct-ink);
+  --ct-curve: var(--ct-accent);
+  --ct-draw: var(--ct-accent);
+  --ct-draw-opacity: 0.1;
+  --ct-band: var(--ct-accent);
+  --ct-band-opacity: 0.16;
+  --ct-ref: var(--ct-faint);
+  --ct-axis: var(--ct-muted);
+  --ct-ring: var(--ct-accent2);
+  --ct-leader: var(--ct-accent2);
+  --ct-highlight: var(--ct-accent2);
+  --ct-object: var(--ct-grid);
+  --ct-object-2: var(--ct-faint);
+  --ct-stroke-axis: 2px;
+  --ct-stroke-curve: 3.5px;
+  --ct-stroke-bar: 2.5px;
+  --ct-stroke-draw: 1.25px;
+  --ct-stroke-thin: 2px;
+  --ct-stroke-ring: 3.5px;
+  --ct-dash: 10 8;
+  --ct-dim-opacity: 0.35;
+  /* colour */
+  --ct-pv-bg: #202226;
+  --ct-pv-fg: #ECEAE4;
+  --ct-pv-accent: #7FB2F0;
+}
+/* ---- 10_stage.css ---- */
+/* 10_stage: the page, the letterboxed stage and the engine chrome (title, captions, status, black screen, toasts).
+   Colours, fonts and sizes come from the theme tokens; the only literal colour is the black of the black screen.
+   The style-pack elements (backdrop, subtitle, footer fields, slide number, logo) are display: none here; a theme
+   shows them in its free CSS, so the presets look exactly as before. */
+html, body { margin: 0; height: 100%; background: var(--ct-letterbox); overflow: hidden; }
+#ct-viewport { position: fixed; left: 0; top: 0; right: 0; bottom: 0; }
+.ct-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; background: var(--ct-bg);
+  color: var(--ct-ink); font-family: var(--ct-font); font-weight: var(--ct-weight-body); font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased; }
+.ct-scenes, .ct-scene, .ct-layer { position: absolute; left: 0; top: 0; }
+.ct-svg { z-index: 10; }
+.ct-html { z-index: 20; }
+.ct-title { position: absolute; left: var(--ct-margin-x); right: var(--ct-margin-x); top: var(--ct-title-top); z-index: 30;
+  font-size: var(--ct-size-title); font-weight: var(--ct-weight-title); line-height: var(--ct-title-line-height); color: var(--ct-ink); }
+.ct-caption { position: absolute; left: var(--ct-margin-x); right: var(--ct-margin-x); bottom: var(--ct-caption-bottom); z-index: 30;
+  font-size: var(--ct-size-caption); line-height: 1.25; color: var(--ct-muted); }
+.ct-subtitle { display: none; position: absolute; left: var(--ct-margin-x); right: var(--ct-margin-x); top: var(--ct-subtitle-top); z-index: 30;
+  font-size: var(--ct-size-subtitle); line-height: var(--ct-line-height); color: var(--ct-muted); }
+.ct-backdrop { display: none; position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.ct-footer, .ct-number { display: none; position: absolute; top: calc(100% - 16px - var(--ct-size-footer) * var(--ct-line-height));
+  z-index: 30; font-size: var(--ct-size-footer); line-height: var(--ct-line-height); color: var(--ct-muted); white-space: nowrap; }
+.ct-footer[data-ct-field="left"] { left: var(--ct-margin-x); }
+.ct-footer[data-ct-field="center"] { left: 25%; right: 25%; text-align: center; }
+.ct-footer[data-ct-field="right"], .ct-number { right: var(--ct-margin-x); }
+.ct-logo { display: none; position: absolute; z-index: 30; pointer-events: none; }
+.ct-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.ct-black { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: #000; z-index: 90; cursor: none; }
+body.ct-cursor-hidden, body.ct-cursor-hidden * { cursor: none !important; }
+.ct-toast { position: fixed; left: 16px; bottom: 16px; max-width: 70vw; z-index: 95; padding: 10px 14px; border-radius: 4px;
+  font: 14px/1.4 var(--ct-font); color: var(--ct-bg); background: var(--ct-ink); opacity: 0; visibility: hidden; white-space: pre-wrap; }
+.ct-toast.ct-on { opacity: 0.94; visibility: visible; }
+.ct-err { position: absolute; left: 80px; top: 200px; right: 80px; padding: 24px; z-index: 50; white-space: pre-wrap;
+  font: 28px/1.4 var(--ct-font); color: var(--ct-accent2); border: 2px solid var(--ct-accent2); background: var(--ct-bg); }
+.ct-offscreen { position: fixed; left: -10000px; top: 0; overflow: hidden; }
+html.ct-embed, html.ct-embed body { background: var(--ct-letterbox); }
+/* ---- 20_marks.css ---- */
+/* 20_marks: default styling for every mark role and for text, so new marks and labels are themed with no CSS edit.
+   Scene code sets roles (S.add(tag, {role: 'point'}) -> class ct-point), never colours. One class of specificity
+   throughout: a role or utility class always beats the text defaults below. */
+:where(.ct-layer) text { font-family: var(--ct-font); fill: var(--ct-ink); font-size: var(--ct-size-label); }
+:where(.ct-layer) { color: var(--ct-ink); }
+.ct-label { position: absolute; font-size: var(--ct-size-label); line-height: var(--ct-line-height); white-space: nowrap; color: var(--ct-ink); }
+.ct-size-display { font-size: var(--ct-size-display); font-weight: var(--ct-weight-title); line-height: 1.1; }
+.ct-size-title { font-size: var(--ct-size-title); font-weight: var(--ct-weight-title); }
+.ct-size-body { font-size: var(--ct-size-body); }
+.ct-size-label { font-size: var(--ct-size-label); }
+.ct-size-small { font-size: var(--ct-size-small); }
+
+/* data marks */
+.ct-point { fill: var(--ct-point); stroke: none; }
+.ct-bar { stroke: var(--ct-bar); stroke-width: var(--ct-stroke-bar); fill: none; }
+.ct-curve { fill: none; stroke: var(--ct-curve); stroke-width: var(--ct-stroke-curve); stroke-linejoin: round; stroke-linecap: round; }
+.ct-draw { fill: none; stroke: var(--ct-draw); stroke-width: var(--ct-stroke-draw); stroke-opacity: var(--ct-draw-opacity); }
+.ct-band { fill: var(--ct-band); fill-opacity: var(--ct-band-opacity); stroke: none; }
+.ct-area { fill: var(--ct-accent); fill-opacity: var(--ct-band-opacity); stroke: none; }
+.ct-series { fill: none; stroke: currentColor; stroke-width: var(--ct-stroke-curve); stroke-linejoin: round; stroke-linecap: round; }
+.ct-dot { fill: currentColor; stroke: none; }
+.ct-rect { fill: currentColor; stroke: none; }
+.ct-cell { stroke: none; }
+.ct-line { fill: none; stroke: var(--ct-ink); stroke-width: var(--ct-stroke-axis); }
+.ct-arrow { fill: none; stroke: var(--ct-ink); stroke-width: var(--ct-stroke-axis); stroke-linecap: round; stroke-linejoin: round; }
+.ct-shape { fill: var(--ct-grid); stroke: var(--ct-faint); stroke-width: var(--ct-stroke-thin); }
+/* physical objects drawn for context (a star, a detector, a nucleus): not data, not ink; shades may be computed from
+   data (e.g. stop-opacity from a limb-darkening law), the colours come from the theme */
+.ct-object { fill: var(--ct-object); stroke: none; }
+.ct-object-2 { fill: var(--ct-object-2); stroke: none; }
+
+/* reference and annotation marks */
+.ct-axis, .ct-tick { stroke: var(--ct-axis); stroke-width: var(--ct-stroke-axis); fill: none; stroke-linecap: square; }
+.ct-tick_label { fill: var(--ct-muted); font-size: var(--ct-size-small); }
+.ct-axis-title { fill: var(--ct-muted); font-size: var(--ct-size-small); }
+.ct-grid { stroke: var(--ct-grid); stroke-width: 1px; fill: none; }
+.ct-zero { stroke: var(--ct-axis); stroke-width: var(--ct-stroke-thin); fill: none; }
+.ct-ref { stroke: var(--ct-ref); stroke-width: var(--ct-stroke-thin); stroke-dasharray: var(--ct-dash); fill: none; }
+.ct-ring { fill: none; stroke: var(--ct-ring); stroke-width: var(--ct-stroke-ring); }
+.ct-leader { fill: none; stroke: var(--ct-leader); stroke-width: var(--ct-stroke-thin); }
+.ct-highlight { fill: var(--ct-highlight); color: var(--ct-highlight); }
+.ct-figure { overflow: visible; }
+
+/* categorical colours: set currentColor (roles series, dot, rect use it); labels and text take it as their colour */
+.ct-cat1 { color: var(--ct-cat1); } .ct-cat2 { color: var(--ct-cat2); } .ct-cat3 { color: var(--ct-cat3); }
+.ct-cat4 { color: var(--ct-cat4); } .ct-cat5 { color: var(--ct-cat5); } .ct-cat6 { color: var(--ct-cat6); }
+.ct-cat7 { color: var(--ct-cat7); } .ct-cat8 { color: var(--ct-cat8); }
+text.ct-cat1, text.ct-cat2, text.ct-cat3, text.ct-cat4, text.ct-cat5, text.ct-cat6, text.ct-cat7, text.ct-cat8 { fill: currentColor; }
+
+/* utility colours for text (labels: color; SVG text: fill) and a dimmed state */
+.ct-ink { color: var(--ct-ink); fill: var(--ct-ink); }
+.ct-muted { color: var(--ct-muted); fill: var(--ct-muted); }
+.ct-accent { color: var(--ct-accent); fill: var(--ct-accent); }
+.ct-accent2 { color: var(--ct-accent2); fill: var(--ct-accent2); }
+.ct-pos { color: var(--ct-pos); fill: var(--ct-pos); }
+.ct-neg { color: var(--ct-neg); fill: var(--ct-neg); }
+.ct-dim { opacity: var(--ct-dim-opacity); }
+/* decoration (bullet marks, rules): the theme's --ct-decor, never used for text that must be read */
+.ct-decor { color: var(--ct-decor); fill: var(--ct-decor); }
+/* the outline of a figure placed in a box (figure recipe); invisible unless the theme styles it */
+.ct-figure-frame { fill: none; stroke: none; }
+
+/* equations (KaTeX; CT.tex) */
+.ct-tex { font-size: var(--ct-size-math); line-height: 1.2; white-space: nowrap; }
+.ct-tex math { font-family: var(--ct-font-math); }
+.ct-tex-plain { font-family: var(--ct-font-math); font-style: italic; }
+.ct-tex-error { font-family: var(--ct-font-mono); font-size: var(--ct-size-small); color: var(--ct-accent2); white-space: pre-wrap; }
+/* ---- 30_presenter.css ---- */
+/* 30_presenter: the presenter view (?presenter=1). Themed through the pv-* tokens; the stages inside are the deck's. */
+body.ct-pv { background: var(--ct-pv-bg); color: var(--ct-pv-fg); font-family: var(--ct-font); }
+.ct-pv-grid { position: fixed; left: 0; top: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 62fr 38fr;
+  grid-template-rows: auto 1fr auto; gap: 12px; padding: 12px; box-sizing: border-box; }
+.ct-pv-bar { grid-column: 1 / 3; display: flex; gap: 32px; align-items: baseline; font-size: 24px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; }
+.ct-pv-pos { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; }
+.ct-pv-timer { cursor: pointer; font-weight: 600; }
+.ct-pv-timer.ct-paused { opacity: 0.5; }
+.ct-pv-steptime, .ct-pv-clock { opacity: 0.75; }
+.ct-pv-status { font-size: 16px; opacity: 0.8; }
+.ct-pv-status.ct-ok { color: var(--ct-pv-accent); }
+.ct-pv-status.ct-warn { color: var(--ct-accent2); opacity: 1; }
+.ct-pv-cur, .ct-pv-next { position: relative; min-height: 0; overflow: hidden; }
+.ct-pv-cur { align-self: start; aspect-ratio: 16 / 9; }
+.ct-pv-next { aspect-ratio: 16 / 9; flex: 0 0 auto; }
+.ct-pv-side { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.ct-pv-h { font-size: 16px; opacity: 0.7; }
+.ct-pv-end { position: absolute; left: 0; top: 40%; width: 100%; text-align: center; font-size: 22px; }
+.ct-pv-notes { overflow: auto; font-size: 24px; line-height: 1.4; min-height: 0; }
+.ct-pv-scenenotes { margin-top: 14px; font-size: 19px; opacity: 0.75; }
+.ct-pv-strip { grid-column: 1 / 3; display: flex; flex-wrap: wrap; gap: 6px; }
+.ct-pv-strip button { font: 15px var(--ct-font); color: var(--ct-pv-fg); background: transparent; border: 1px solid currentColor;
+  border-radius: 3px; padding: 3px 9px; opacity: 0.7; cursor: pointer; }
+.ct-pv-strip button.ct-on { opacity: 1; color: var(--ct-pv-accent); }
+.ct-pv-strip .ct-pv-ret { margin-left: 12px; }
+/* ---- 40_overview.css ---- */
+/* 40_overview: the overview grid (O) and the print layout (?print=1). */
+.ct-overview { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 80; background: var(--ct-letterbox); overflow: auto;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; padding: 16px; box-sizing: border-box; align-content: start; }
+.ct-ov-cell { cursor: pointer; font: 14px var(--ct-font); color: var(--ct-ink); outline: none; }
+.ct-ov-stage { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--ct-bg); }
+.ct-ov-cap { padding: 4px 0; color: var(--ct-muted); }
+.ct-ov-here .ct-ov-cap { color: var(--ct-ink); font-weight: 600; }
+.ct-ov-sel .ct-ov-stage { box-shadow: 0 0 0 3px var(--ct-accent); }
+body.ct-print { overflow: visible; height: auto; }
+html:has(body.ct-print) { overflow: visible; height: auto; }
+.ct-page { position: relative; width: 100vw; height: calc(100vw * var(--ct-page-ratio, 0.5625)); overflow: hidden; page-break-after: always; break-after: page; }
+@media print { body.ct-print { background: var(--ct-bg); } }
+/* ---- 50_selftest.css ---- */
+/* 50_selftest: the selftest report (?selftest=1) and the deck list (?list=1). */
+.ct-st, .ct-list { font: 14px/1.4 var(--ct-font); color: var(--ct-ink); background: var(--ct-bg); padding: 16px 24px; margin: 0; }
+html[data-ct-mode="selftest"], html[data-ct-mode="selftest"] body, html[data-ct-mode="list"], html[data-ct-mode="list"] body { overflow: auto; height: auto; background: var(--ct-bg); }
+.ct-st h1.ct-pass { color: var(--ct-pos); }
+.ct-st h1.ct-fail { color: var(--ct-neg); }
+.ct-st table { border-collapse: collapse; }
+.ct-st td, .ct-st th { border-bottom: 1px solid var(--ct-grid); padding: 3px 8px; text-align: left; vertical-align: top; }
+.ct-st tr.ct-error td { color: var(--ct-neg); }
+.ct-st tr.ct-warning td { color: var(--ct-muted); font-style: italic; }
+.ct-st code { font-family: var(--ct-font-mono); font-size: 12px; }

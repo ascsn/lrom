@@ -1,0 +1,9 @@
+{
+  "kd_spin_orbit_ay/signed_full/data.csv": "4789091edfb854dcdb7c87e44106be39a95a2471bd97c263826ef63491cd6f32",
+  "kd_spin_orbit_ay/signed_full/low_energy/model.pkl": "57927eee47b514e17678c8be16b7fd538dda73e9a2ec75dc86a967473e489bde",
+  "kd_spin_orbit_ay/signed_full/mid_energy/model.pkl": "fb3e70bf19b4f935f4a7c84f1168ca8fdfb979236eb8da8d99dca9680939b0e6",
+  "kd_spin_orbit_ay/signed_full/A27_Z13_E84/model.pkl": "74aa44c4f081e80d49200495ce32c57d38416c95abe64a58e4e2777a0e82ee8a",
+  "kd_spin_orbit_ay/signed_full/A27_Z13_E136/model.pkl": "6c7f5914ee83b1509d1a0ea1dcb841a63b59b4e48b9f2c393942a4769b5c89d5",
+  "kd_spin_orbit_ay/signed_full/A208_Z82_E30.3/model.pkl": "abc79f369633fdeb197de0ca9336bffb9e7901d9f5401c45e644fcb1c361942b",
+  "kd_spin_orbit_ay/signed_full/A208_Z82_E40/model.pkl": "edf9875b18d24c63cc9432b21602eb2c538e432144dc5c5809b51d35ca2e7364"
+}

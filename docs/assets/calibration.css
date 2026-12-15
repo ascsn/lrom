@@ -1,0 +1,95 @@
+.calibration .cal-layout {
+  display: grid;
+  grid-template-columns: minmax(250px, .78fr) minmax(0, 1.7fr);
+  gap: 18px;
+  align-items: start;
+}
+.calibration .cal-results { min-width: 0; display: grid; gap: 18px; }
+.calibration .cal-controls, .calibration .cal-chart-panel, .calibration .cal-methods {
+  padding: clamp(18px, 3vw, 28px);
+}
+.calibration h2 { margin: 0 0 12px; font-size: 1.25rem; }
+.calibration .cal-controls label { display: block; margin-top: 18px; font-size: .91rem; font-weight: 650; }
+.calibration .cal-datasets { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.calibration .cal-datasets legend { padding: 0; font-size: .91rem; font-weight: 700; }
+.calibration .cal-datasets .cal-checkbox { grid-template-columns: auto 1fr auto; margin-top: 7px; }
+.calibration .cal-datasets small { color: #465b60; font-weight: 500; white-space: nowrap; }
+.calibration .cal-angle-picker { margin-top: 12px; padding: 9px 10px; border: 1px solid var(--line); border-radius: .4rem; }
+.calibration .cal-angle-picker summary { color: #17666a; cursor: pointer; font-size: .89rem; font-weight: 700; }
+.calibration .cal-angle-actions { display: flex; gap: .2rem .5rem; flex-wrap: wrap; font-size: .78rem; }
+.calibration .cal-angles { display: grid; grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr)); gap: 2px 6px; max-height: 11rem; overflow: auto; }
+.calibration .cal-angles label { display: flex; align-items: center; gap: .22rem; margin: 0; font-size: .82rem; font-variant-numeric: tabular-nums; font-weight: 500; }
+.calibration .cal-interactive-point { cursor: pointer; }
+.calibration .cal-interactive-point:hover circle:first-child { stroke: #b16a3c; stroke-width: 2.5; }
+.calibration select, .calibration input[type="range"] {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 7px;
+  accent-color: #17666a;
+}
+.calibration select {
+  border: 1px solid #bfcbd0;
+  border-radius: 8px;
+  padding: 9px;
+  background: #fff;
+  color: #14272a;
+  font: inherit;
+  font-size: .9rem;
+}
+.calibration .cal-help { margin: 8px 0 0; font-size: .82rem; line-height: 1.52; color: #465b60; }
+.calibration .cal-range-label { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.calibration .cal-range-label output { color: #15696e; font-weight: 700; font-variant-numeric: tabular-nums; }
+.calibration .cal-checkbox { display: grid !important; grid-template-columns: auto 1fr; gap: 7px; align-items: start; }
+.calibration .cal-checkbox input { margin-top: 3px; accent-color: #17666a; }
+.calibration .cal-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 13px; margin-top: 24px; }
+.calibration .cal-text-button { background: transparent; border: 0; padding: 6px; color: #36585f; cursor: pointer; text-decoration: underline; font: inherit; }
+.calibration #cal-run, .calibration .cal-download { cursor: pointer; font: inherit; font-weight: 650; }
+.calibration #cal-run:disabled, .calibration .cal-download:disabled { cursor: default; opacity: .55; }
+.calibration .cal-status { min-height: 2.4em; color: #17666a; font-weight: 650; }
+.calibration .cal-heading-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.calibration .cal-heading-row h2 { margin: 0; }
+.calibration .cal-download { font-size: .85rem; }
+.calibration .cal-chart { display: block; width: 100%; height: auto; color: #273e44; }
+.calibration .cal-chart text { fill: #34494f; font-family: system-ui, sans-serif; }
+.calibration .cal-legend { display: flex; gap: 8px 18px; align-items: center; flex-wrap: wrap; list-style: none; padding: 0; margin: 4px 0; font-size: .8rem; color: #34494f; }
+.calibration .cal-legend li { display: inline-flex; gap: 6px; align-items: center; }
+.calibration .cal-line { display: inline-block; width: 17px; height: 0; border-top: 2px solid #116b71; }
+.calibration .cal-reference { border-top: 2px dashed #985325; }
+.calibration .cal-band { height: 9px; border: 0; background: #c4e0df; }
+.calibration .cal-point { width: 8px; height: 8px; border: 1.5px solid #162d35; border-radius: 50%; background: white; }
+.calibration .cal-excluded { border-color: #849397; background: #dfe6e6; }
+.calibration .cal-posterior { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(130px, .85fr); gap: 14px; align-items: center; }
+.calibration .cal-stat { margin: 0; padding: 8px 0; border-bottom: 1px solid #dce6e7; }
+.calibration .cal-stat span { display: block; font-size: .79rem; color: #465b60; }
+.calibration .cal-stat strong { display: block; color: #173238; font-size: 1rem; font-variant-numeric: tabular-nums; }
+.calibration .cal-warning { margin: 10px 0 0; font-size: .8rem; color: #8a461a; }
+.calibration .cal-methods { margin: 18px 0 32px; }
+.calibration .cal-methods summary { cursor: pointer; color: #17666a; font-weight: 650; }
+.calibration .cal-methods p { max-width: 80ch; }
+.calibration .cal-methods details p { margin: 12px 0 0; }
+@media (max-width: 760px) {
+  .calibration .cal-layout { grid-template-columns: 1fr; }
+  .calibration .cal-chart-panel { overflow: hidden; }
+}
+@media (max-width: 440px) {
+  .calibration .cal-posterior { grid-template-columns: 1fr; }
+  .calibration .cal-posterior svg { max-width: 390px; }
+}
+.calibration .page-intro { max-width: 91ch; }
+.calibration .page-intro h1 { font-size: clamp(2.5rem, 6vw, 4.65rem); }
+.calibration select { background: var(--surface); color: var(--ink); border-color: #486080; }
+.calibration .cal-help, .calibration .cal-datasets small, .calibration .cal-legend, .calibration .cal-stat span { color: var(--muted); }
+.calibration .cal-angle-picker summary, .calibration .cal-methods summary, .calibration .cal-status,
+.calibration .cal-range-label output, .calibration .cal-text-button { color: var(--accent); }
+.calibration .cal-chart text { fill: var(--muted); }
+.calibration .cal-stat { border-color: var(--line); }
+.calibration .cal-stat strong { color: var(--ink); }
+.calibration .cal-warning { color: var(--warm); }
+.calibration .cal-fit { border-color: #9bdcff; }
+.calibration .cal-band { background: #365477; }
+.calibration .cal-reference { border-color: #efa67e; }
+.calibration .cal-point { background: var(--surface); border-color: #c6eaff; }
+.calibration .cal-excluded { background: #49546a; border-color: #8796ab; }
+#cal-datasets { max-height: 10rem; overflow: auto; margin-top: .4rem; }
+#cal-datasets label[hidden] { display: none !important; }
+.calibration input[type=search], .calibration input[type=number] { width: 100%; max-width: 100%; padding: .45rem; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: .3rem; }
