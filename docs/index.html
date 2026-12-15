@@ -4,51 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Explore learned reduced-order models for neutron elastic scattering.">
-  <title>LROM Scattering | Paper companion</title>
+  <meta http-equiv="refresh" content="0; url=method.html">
+  <title>Method in detail | LROM Scattering</title>
   <link rel="stylesheet" href="assets/site.css">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
 </head>
 <body>
-  <div id="site-nav"></div>
-  <main>
-    <section class="shell story-intro">
-      <span class="eyebrow">LROM · Neutron elastic scattering</span>
-      <h1>From measurements to predictions</h1>
-      <p>This site accompanies our paper on learned reduced-order models for neutron elastic scattering. Explore the paper’s figures and calibration results, compare predictions with measured cross sections, and download the trained emulator for the global optical potential.</p>
-    </section>
-    <section class="shell story-shell" id="walkthrough" aria-label="Interactive research walkthrough">
-      <figure class="story panel" id="story-stage">
-        <header class="story-header">
-          <div class="story-copy" id="story-copy"><div><span class="eyebrow" id="story-kicker"></span><h2 id="story-heading"></h2><p class="note" id="story-caption"></p></div></div>
-          <div class="story-action" id="story-action"><a class="button secondary" id="story-link" href="figures.html#paper-cross-sections">Explore the measurements</a></div>
-        </header>
-        <svg id="story-plot" viewBox="0 0 950 420" role="img" aria-label="Animated measurements, model predictions and isotope chart"></svg>
-        <div class="story-interaction" id="story-interaction"></div>
-        <input id="story-progress" type="range" min="0" max="39.99" step="0.01" value="0" aria-label="Seek walkthrough">
-        <div class="story-controls">
-          <button class="button secondary" type="button" id="story-play">Pause</button>
-          <button class="button secondary" type="button" id="story-replay">Replay</button>
-          <div class="story-steps" id="story-steps" aria-label="Jump to a scene"></div>
-          <button class="button secondary" type="button" id="story-fullscreen">Present full screen</button>
-        </div>
-        <p class="note story-present-tip">Use the left and right arrow keys to move between scenes.</p>
-      </figure>
-    </section>
-    <section class="shell home-sections" aria-labelledby="explore">
-      <h2 id="explore">Explore the study</h2>
-      <div class="home-grid">
-        <article class="panel"><h3>From potentials to predictions</h3><p>Explore the Woods–Saxon example and select measured cross sections to compare with the manuscript calibration.</p><a href="figures.html">Open the figure explorer</a></article>
-        <article class="panel"><h3>Optical Potential Explorer</h3><p>Change the isotope, energy, or potential. Overlay measurements and inspect posterior predictions.</p><a href="local-optical.html">Explore cross sections</a></article>
-        <article class="panel"><h3>Bayesian lab</h3><p>Change likelihood assumptions and see how they affect a browser-computed posterior.</p><a href="calibration.html">Run a calibration</a></article>
-      </div>
-    </section>
+  <main class="shell">
+    <p><a href="method.html">Open Method in detail</a></p>
   </main>
-  <div id="site-footer"></div>
-  <script src="assets/nav.js"></script>
-  <script src="assets/data-measurements.js"></script>
-  <script src="assets/data-predictions.js"></script>
-  <script src="assets/calibration-cases.js"></script>
-  <script src="assets/calibration-engine.js"></script>
-  <script src="assets/story.js"></script>
 </body>
 </html>
